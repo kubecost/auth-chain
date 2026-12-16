@@ -20,10 +20,12 @@ var (
 	oidOrigin        = append(append(asn1.ObjectIdentifier{}, oidArc...), 3)
 )
 
-// TODO(design): "STREAM AND ORIGIN ARE UTF-8 `key=value;` LISTS IN A FIXED KEY
-// ORDER WITH PERCENT-ENCODED VALUES". THE EXACT LIST SYNTAX, THE
-// PERCENT-ENCODING SET, THE APPROVED_AT FORMAT AND THE TOKEN_FP ENCODING ARE
-// NOT FIXED; THE CHOICES BELOW ARE THE TESTBED'S.
+// "Stream and Origin are UTF-8 `key=value;` lists in a fixed key order with no
+// whitespace; inside a value only `=`, `;`, `%` and bytes outside printable
+// ASCII are percent-encoded, so emails and timestamps read literally in
+// openssl output and the lists compare byte for byte. `approved_at` is RFC
+// 3339 UTC with seconds." (design, 2026-12-15)
+// TODO(design): THE TOKEN_FP ENCODING (LOWERCASE HEX HERE) IS NOT STATED.
 
 type Role string
 
@@ -71,12 +73,15 @@ func decodeStream(b []byte) (Stream, error) {
 
 type Bootstrap string
 
-// TODO(design): ONLY THE ENROLLMENT-TOKEN VALUE APPEARS IN THE DIAGRAMS
-// ("bootstrap = token"). THE W3ID AND WORKLOAD IDENTITY VALUES ARE UNNAMED.
-const BootstrapToken Bootstrap = "token"
-
-// "The token fingerprint, the first sixteen bytes of SHA-384 of the credential"
-const TokenFingerprintSize = 16
+const (
+	// TODO(design): ONLY THE ENROLLMENT-TOKEN VALUE APPEARS IN THE DIAGRAMS
+	// ("bootstrap = token"). THE W3ID AND WORKLOAD IDENTITY VALUES ARE UNNAMED.
+	BootstrapToken Bootstrap = "token"
+	// "The token fingerprint, the first sixteen bytes of SHA-384 of the credential"
+	TokenFingerprintSize = 16
+	// "`approved_at` is RFC 3339 UTC with seconds."
+	approvedAtLayout = "2006-01-02T15:04:05Z"
+)
 
 type Origin struct {
 	Bootstrap  Bootstrap
@@ -89,8 +94,6 @@ type Origin struct {
 func (o Origin) Approved() bool { return o.ApprovedBy != "" && !o.ApprovedAt.IsZero() }
 
 var originKeys = []string{"bootstrap", "token_fp", "issued_by", "approved_by", "approved_at"}
-
-const approvedAtLayout = "2006-01-02T15:04:05Z"
 
 // Encode is streamauth's: it is the only author of Origin.
 func (o Origin) Encode() ([]byte, error) {
@@ -184,7 +187,7 @@ func percentEncode(s string) string {
 	var sb strings.Builder
 	for i := 0; i < len(s); i++ {
 		c := s[i]
-		if isPlain(c) {
+		if !mustEncode(c) {
 			sb.WriteByte(c)
 			continue
 		}
@@ -206,7 +209,7 @@ func percentDecode(s string) (string, error) {
 		}
 		v, err := strconv.ParseUint(s[i+1:i+3], 16, 8)
 		if err != nil {
-			return "", err
+			return "", fmt.Errorf("failed to parse percent escape: %v", err.Error())
 		}
 		sb.WriteByte(byte(v))
 		i += 2
@@ -214,14 +217,8 @@ func percentDecode(s string) (string, error) {
 	return sb.String(), nil
 }
 
-func isPlain(c byte) bool {
-	switch {
-	case 'a' <= c && c <= 'z', 'A' <= c && c <= 'Z', '0' <= c && c <= '9':
-		return true
-	}
-	switch c {
-	case '-', '.', '_', '~', '@', ':', '/', '+':
-		return true
-	}
-	return false
+// mustEncode is the design's set: `=`, `;`, `%` and anything outside
+// printable ASCII (0x20 to 0x7E).
+func mustEncode(c byte) bool {
+	return c == '=' || c == ';' || c == '%' || c < 0x20 || c > 0x7e
 }

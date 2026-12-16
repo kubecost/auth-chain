@@ -38,7 +38,7 @@ func TestOriginEncodingRoundTripsByteForByte(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := "bootstrap=token;token_fp=" + strings.Repeat("ab", 16) +
-		";issued_by=alex@example.com;approved_by=a%3Bb%3Dc%25d%20e;approved_at=2026-12-10T19:02:00Z;"
+		";issued_by=alex@example.com;approved_by=a%3Bb%3Dc%25d e;approved_at=2026-12-10T19:02:00Z;"
 	if string(enc) != want {
 		t.Fatalf("encode = %q\nwant     %q", enc, want)
 	}
@@ -76,7 +76,7 @@ func TestDecodeListRejectsNonCanonicalInput(t *testing.T) {
 		"seq=1;stream_id=st;role=head;",         // wrong order
 		"stream_id=st;seq=1;role=head",          // missing final ';'
 		"stream_id=st;seq=1;role=head;extra=1;", // extra key
-		"stream_id=s%74;seq=1;role=head;",       // escaped a plain character
+		"stream_id=s%74;seq=1;role=head;",       // escaped a printable character
 		"stream_id=st;seq=01;role=head;",        // leading zero
 		"stream_id=st;seq=1;role=boss;",         // unknown role
 		"stream_id=;seq=1;role=head;",           // empty id

@@ -55,7 +55,7 @@ func parseSPIFFEID(s string) (SPIFFEID, error) {
 	}
 	id := SPIFFEID{TrustDomain: parts[0], Tenant: parts[1], Agent: parts[2]}
 	if err := id.Validate(); err != nil {
-		return SPIFFEID{}, err
+		return SPIFFEID{}, fmt.Errorf("failed to validate id: %v", err.Error())
 	}
 	return id, nil
 }

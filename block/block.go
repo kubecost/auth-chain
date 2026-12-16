@@ -27,9 +27,9 @@ const (
 	DefaultRotation = 9 * time.Minute
 	DefaultGrace    = 2 * time.Minute
 	DefaultValidity = DefaultRotation + DefaultGrace
-)
 
-const HashSize = sha512.Size384
+	HashSize = sha512.Size384
+)
 
 // Block is a parsed, structurally valid certificate. The fields are a decoded
 // copy; the Verify functions re-derive them from Cert.Raw.
@@ -77,14 +77,14 @@ type GenesisParams struct {
 
 func NewGenesis(p GenesisParams) (Minted, error) {
 	if err := p.ID.Validate(); err != nil {
-		return Minted{}, err
+		return Minted{}, fmt.Errorf("failed to validate id: %v", err.Error())
 	}
 	if len(p.Origin) == 0 {
 		return Minted{}, errors.New("block: Origin bytes are required")
 	}
 	key, err := mldsa.GenerateKey(mldsa.MLDSA65())
 	if err != nil {
-		return Minted{}, err
+		return Minted{}, fmt.Errorf("failed to generate key: %v", err.Error())
 	}
 	b, err := mint(mintSpec{
 		id:        p.ID,
@@ -96,7 +96,7 @@ func NewGenesis(p GenesisParams) (Minted, error) {
 		validity:  orValidity(p.Validity),
 	})
 	if err != nil {
-		return Minted{}, err
+		return Minted{}, fmt.Errorf("failed to mint: %v", err.Error())
 	}
 	return Minted{Block: b, Key: key}, nil
 }
@@ -121,7 +121,7 @@ func NewChildren(p ChildParams) (head, recovery Minted, err error) {
 	}
 	parent, err := reparse(p.Parent)
 	if err != nil {
-		return Minted{}, Minted{}, err
+		return Minted{}, Minted{}, fmt.Errorf("failed to reparse parent: %v", err.Error())
 	}
 	p.Parent = parent
 	if !samePublicKey(p.ParentKey.Public(), p.Parent.Cert.PublicKey) {
@@ -133,7 +133,7 @@ func NewChildren(p ChildParams) (head, recovery Minted, err error) {
 	for _, role := range []Role{RoleHead, RoleRecovery} {
 		key, err := mldsa.GenerateKey(mldsa.MLDSA65())
 		if err != nil {
-			return Minted{}, Minted{}, err
+			return Minted{}, Minted{}, fmt.Errorf("failed to generate key: %v", err.Error())
 		}
 		b, err := mint(mintSpec{
 			id:        p.Parent.ID,
@@ -147,7 +147,7 @@ func NewChildren(p ChildParams) (head, recovery Minted, err error) {
 			validity:  validity,
 		})
 		if err != nil {
-			return Minted{}, Minted{}, err
+			return Minted{}, Minted{}, fmt.Errorf("failed to mint: %v", err.Error())
 		}
 		if role == RoleHead {
 			head = Minted{Block: b, Key: key}
@@ -174,19 +174,19 @@ type mintSpec struct {
 func mint(s mintSpec) (*Block, error) {
 	streamExt, err := s.stream.encode()
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("failed to encode Stream: %v", err.Error())
 	}
 	san, err := marshalURISAN(s.id.String())
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("failed to marshal SAN: %v", err.Error())
 	}
 	ski, err := subjectKeyID(s.pub)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("failed to compute subject key id: %v", err.Error())
 	}
 	serial, err := randomSerial()
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("failed to generate serial: %v", err.Error())
 	}
 	notBefore := s.notBefore.UTC().Truncate(time.Second)
 
@@ -243,14 +243,14 @@ func subjectName(id SPIFFEID, s Stream) pkix.Name {
 func subjectKeyID(pub crypto.PublicKey) ([]byte, error) {
 	spki, err := x509.MarshalPKIXPublicKey(pub)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("failed to marshal public key: %v", err.Error())
 	}
 	var info struct {
 		Algorithm pkix.AlgorithmIdentifier
 		PublicKey asn1.BitString
 	}
 	if _, err := asn1.Unmarshal(spki, &info); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("failed to unmarshal public key: %v", err.Error())
 	}
 	h := sha1.Sum(info.PublicKey.Bytes)
 	return h[:], nil
@@ -261,7 +261,7 @@ func randomSerial() (*big.Int, error) {
 	for {
 		n, err := rand.Int(rand.Reader, limit)
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("failed to draw serial: %v", err.Error())
 		}
 		if n.Sign() > 0 {
 			return n, nil
@@ -306,7 +306,7 @@ func Parse(der []byte) (*Block, error) {
 
 	exts, err := indexExtensions(cert)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("failed to index extensions: %v", err.Error())
 	}
 	if !cert.BasicConstraintsValid || !cert.IsCA || !exts.critical(oidBasicConstraints) {
 		return nil, errors.New("block: Basic Constraints must be critical CA:TRUE")
@@ -329,12 +329,12 @@ func Parse(der []byte) (*Block, error) {
 	}
 	id, err := parseURISAN(rawSAN)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("failed to parse SAN: %v", err.Error())
 	}
 
 	ski, err := subjectKeyID(cert.PublicKey)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("failed to compute subject key id: %v", err.Error())
 	}
 	if !bytes.Equal(cert.SubjectKeyId, ski) {
 		return nil, errors.New("block: Subject Key Identifier is not SHA-1 of the public key")
@@ -349,7 +349,7 @@ func Parse(der []byte) (*Block, error) {
 	}
 	stream, err := decodeStream(rawStream)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("failed to decode Stream: %v", err.Error())
 	}
 
 	// "extension must be absent on seq 0, present on every other block"
@@ -369,7 +369,7 @@ func Parse(der []byte) (*Block, error) {
 	}
 	origin, err := decodeOrigin(rawOrigin)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("failed to decode Origin: %v", err.Error())
 	}
 	if (stream.Seq == 0) == origin.Approved() {
 		return nil, errors.New("block: approval fields must be empty on seq 0 and filled from seq 1")
@@ -380,7 +380,7 @@ func Parse(der []byte) (*Block, error) {
 
 	want, err := asn1.Marshal(subjectName(id, stream).ToRDNSequence())
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("failed to marshal subject: %v", err.Error())
 	}
 	if !bytes.Equal(cert.RawSubject, want) {
 		return nil, fmt.Errorf("block: Subject %q is not the encoding of the SPIFFE ID and Stream", cert.Subject)
@@ -404,7 +404,7 @@ func Parse(der []byte) (*Block, error) {
 func VerifyGenesis(b *Block) error {
 	b, err := reparse(b)
 	if err != nil {
-		return err
+		return fmt.Errorf("failed to reparse block: %v", err.Error())
 	}
 	if !b.IsGenesis() {
 		return fmt.Errorf("block: seq %d is not genesis", b.Stream.Seq)
@@ -426,10 +426,10 @@ func VerifyGenesis(b *Block) error {
 func VerifyChild(parent, child *Block) error {
 	parent, err := reparse(parent)
 	if err != nil {
-		return err
+		return fmt.Errorf("failed to reparse parent: %v", err.Error())
 	}
 	if child, err = reparse(child); err != nil {
-		return err
+		return fmt.Errorf("failed to reparse child: %v", err.Error())
 	}
 	if child.Stream.ID != parent.Stream.ID {
 		return fmt.Errorf("block: stream_id %q, parent has %q", child.Stream.ID, parent.Stream.ID)
@@ -468,10 +468,10 @@ func VerifyChild(parent, child *Block) error {
 func VerifyPair(head, recovery *Block) error {
 	head, err := reparse(head)
 	if err != nil {
-		return err
+		return fmt.Errorf("failed to reparse head: %v", err.Error())
 	}
 	if recovery, err = reparse(recovery); err != nil {
-		return err
+		return fmt.Errorf("failed to reparse recovery: %v", err.Error())
 	}
 	switch {
 	case head.Stream.Role != RoleHead || recovery.Stream.Role != RoleRecovery:
