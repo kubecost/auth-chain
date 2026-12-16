@@ -11,12 +11,16 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"time"
 
 	"github.com/kubecost/auth-chain/api"
 	"github.com/kubecost/auth-chain/streamsig"
 )
 
-const maxBody = 8 << 20
+const (
+	maxBody       = 8 << 20
+	verifyTimeout = 5 * time.Second
+)
 
 // "Thin middleware in every API that accepts agents: it does the mTLS
 // handshake and calls the service. APIs stay stateless and never write to the
@@ -47,7 +51,7 @@ func New(cfg Config) (*Middleware, error) {
 	if !roots.AppendCertsFromPEM(rootPEM) {
 		return nil, fmt.Errorf("failed to parse root certificate")
 	}
-	return &Middleware{cfg: cfg, client: &http.Client{Transport: &http.Transport{TLSClientConfig: &tls.Config{
+	return &Middleware{cfg: cfg, client: &http.Client{Timeout: verifyTimeout, Transport: &http.Transport{TLSClientConfig: &tls.Config{
 		Certificates:     []tls.Certificate{pair},
 		RootCAs:          roots,
 		MinVersion:       tls.VersionTLS13,
@@ -83,7 +87,7 @@ func (m *Middleware) Wrap(next http.Handler) http.Handler {
 			Certificate: r.TLS.PeerCertificates[0].Raw,
 			Header:      r.Header.Get(streamsig.Header),
 			Method:      r.Method,
-			Path:        r.URL.Path,
+			Path:        r.URL.RequestURI(),
 			Host:        r.Host,
 			BodyHash:    bodyHash[:],
 		})

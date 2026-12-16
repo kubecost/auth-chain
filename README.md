@@ -101,3 +101,12 @@ go run ./cmd/client -dir ./state
 
 The client logs `post: 204 No Content` every five seconds; the server logs the
 tenant and agent of each post.
+## Development TLS files
+
+`testdata/dev-server.crt` and `testdata/dev-server.key` are not committed: the
+repository's vault workflow rejects private keys. The programs and the TLS
+tests load both, and the certificate must equal the `devRootPEM` constant in
+`stream/devroot.go`, which the client pins. Until the testbed moves to an
+environment with real certificates, generate a self-signed ML-DSA-65
+certificate for `127.0.0.1` and `localhost`, write it to those two paths, and
+paste the certificate PEM over `devRootPEM`.

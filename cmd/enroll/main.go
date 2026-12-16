@@ -91,8 +91,37 @@ func writeGenesis(dir string, g block.Minted) error {
 		return fmt.Errorf("failed to write certificate: %v", err.Error())
 	}
 	keyPEM := pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: keyDER})
-	if err := os.WriteFile(filepath.Join(dir, genesisKeyFile), keyPEM, 0o600); err != nil {
+	if err := writePrivate(filepath.Join(dir, genesisKeyFile), keyPEM); err != nil {
 		return fmt.Errorf("failed to write key: %v", err.Error())
+	}
+	return nil
+}
+
+// writePrivate creates the file at 0600 and renames it into place, so an
+// existing file's looser mode is never inherited.
+func writePrivate(path string, data []byte) error {
+	f, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".*")
+	if err != nil {
+		return fmt.Errorf("failed to create temp file: %v", err.Error())
+	}
+	tmp := f.Name()
+	if err := f.Chmod(0o600); err != nil {
+		f.Close()
+		os.Remove(tmp)
+		return fmt.Errorf("failed to chmod: %v", err.Error())
+	}
+	if _, err := f.Write(data); err != nil {
+		f.Close()
+		os.Remove(tmp)
+		return fmt.Errorf("failed to write: %v", err.Error())
+	}
+	if err := f.Close(); err != nil {
+		os.Remove(tmp)
+		return fmt.Errorf("failed to close: %v", err.Error())
+	}
+	if err := os.Rename(tmp, path); err != nil {
+		os.Remove(tmp)
+		return fmt.Errorf("failed to rename: %v", err.Error())
 	}
 	return nil
 }

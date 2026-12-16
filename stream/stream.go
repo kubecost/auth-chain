@@ -38,9 +38,10 @@ type Config struct {
 }
 
 type Stream struct {
-	cfg    Config
-	head   holder
-	client *http.Client
+	cfg       Config
+	head      holder
+	transport *http.Transport
+	client    *http.Client
 }
 
 // Open loads the stream from cfg.Dir and makes it ready to post. On the first
@@ -48,10 +49,8 @@ type Stream struct {
 // which retires #0 and deletes its key".
 func Open(cfg Config) (*Stream, error) {
 	s := &Stream{cfg: cfg}
-	s.client = &http.Client{Transport: &signingTransport{
-		head: &s.head,
-		base: &http.Transport{TLSClientConfig: s.head.tlsConfig()},
-	}}
+	s.transport = &http.Transport{TLSClientConfig: s.head.tlsConfig()}
+	s.client = &http.Client{Transport: &signingTransport{head: &s.head, base: s.transport}}
 
 	keyPath := filepath.Join(cfg.Dir, genesisKeyFile)
 	if _, err := os.Stat(keyPath); err != nil {
@@ -91,7 +90,7 @@ func Open(cfg Config) (*Stream, error) {
 	if err := s.call("/extend", req, &api.ExtendResponse{}); err != nil {
 		return nil, fmt.Errorf("failed to call extend: %v", err.Error())
 	}
-	s.head.set(head.Block, head.Key)
+	s.setHead(head.Block, head.Key)
 	if err := os.Remove(keyPath); err != nil {
 		return nil, fmt.Errorf("failed to delete genesis key: %v", err.Error())
 	}
@@ -158,8 +157,37 @@ func writeMinted(certPath, keyPath string, m block.Minted) error {
 	if err := os.WriteFile(certPath, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: m.Block.DER()}), 0o644); err != nil {
 		return fmt.Errorf("failed to write certificate: %v", err.Error())
 	}
-	if err := os.WriteFile(keyPath, pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: keyDER}), 0o600); err != nil {
+	if err := writePrivate(keyPath, pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: keyDER})); err != nil {
 		return fmt.Errorf("failed to write key: %v", err.Error())
+	}
+	return nil
+}
+
+// writePrivate creates the file at 0600 and renames it into place, so an
+// existing file's looser mode is never inherited.
+func writePrivate(path string, data []byte) error {
+	f, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".*")
+	if err != nil {
+		return fmt.Errorf("failed to create temp file: %v", err.Error())
+	}
+	tmp := f.Name()
+	if err := f.Chmod(0o600); err != nil {
+		f.Close()
+		os.Remove(tmp)
+		return fmt.Errorf("failed to chmod: %v", err.Error())
+	}
+	if _, err := f.Write(data); err != nil {
+		f.Close()
+		os.Remove(tmp)
+		return fmt.Errorf("failed to write: %v", err.Error())
+	}
+	if err := f.Close(); err != nil {
+		os.Remove(tmp)
+		return fmt.Errorf("failed to close: %v", err.Error())
+	}
+	if err := os.Rename(tmp, path); err != nil {
+		os.Remove(tmp)
+		return fmt.Errorf("failed to rename: %v", err.Error())
 	}
 	return nil
 }
@@ -172,7 +200,15 @@ func (s *Stream) HTTPClient() *http.Client {
 
 func (s *Stream) Close() error {
 	// stop background rotation (later milestone)
+	s.transport.CloseIdleConnections()
 	return nil
+}
+
+// setHead installs a new head and drops pooled connections, which were
+// authenticated with the old one.
+func (s *Stream) setHead(b *block.Block, key crypto.Signer) {
+	s.head.set(b, key)
+	s.transport.CloseIdleConnections()
 }
 
 // holder is the current head and its key, swapped on rotation.
@@ -231,13 +267,20 @@ type signingTransport struct {
 // header signed with ML-DSA-65 over method, path, body hash, host, time and
 // nonce"
 func (t *signingTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	if req.URL.Scheme != "https" {
+		if req.Body != nil {
+			req.Body.Close()
+		}
+		return nil, fmt.Errorf("stream: refusing %s request; only https carries the mTLS handshake", req.URL.Scheme)
+	}
 	var body []byte
 	if req.Body != nil && req.Body != http.NoBody {
 		var err error
-		if body, err = io.ReadAll(req.Body); err != nil {
+		body, err = io.ReadAll(req.Body)
+		req.Body.Close()
+		if err != nil {
 			return nil, fmt.Errorf("failed to read body: %v", err.Error())
 		}
-		req.Body.Close()
 	}
 	// The transport must not modify the caller's request.
 	req = req.Clone(req.Context())
@@ -248,12 +291,17 @@ func (t *signingTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 	if key == nil {
 		return nil, errors.New("stream: no head key yet")
 	}
+	// Go leaves req.Host empty on a redirected request and sends URL.Host.
+	host := req.Host
+	if host == "" {
+		host = req.URL.Host
+	}
 	bodyHash := sha512.Sum384(body)
 	value, _, _, err := streamsig.Sign(streamsig.Fields{
 		Method:   req.Method,
-		Path:     req.URL.Path,
+		Path:     req.URL.RequestURI(),
 		BodyHash: bodyHash[:],
-		Host:     req.Host,
+		Host:     host,
 	}, key, time.Now())
 	if err != nil {
 		return nil, fmt.Errorf("failed to sign request: %v", err.Error())

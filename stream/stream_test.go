@@ -137,7 +137,7 @@ func TestRoundTripSignsTheRequest(t *testing.T) {
 	if value == "" {
 		t.Fatal("no Stream-Sig header")
 	}
-	f := streamsig.Fields{Method: base.req.Method, Path: base.req.URL.Path, BodyHash: bodyHash[:], Host: base.req.Host}
+	f := streamsig.Fields{Method: base.req.Method, Path: base.req.URL.RequestURI(), BodyHash: bodyHash[:], Host: base.req.Host}
 	if err := streamsig.Verify(f, value, head.Cert.PublicKey); err != nil {
 		t.Fatalf("Verify: %v", err)
 	}
@@ -293,5 +293,63 @@ func TestOpenWithoutGenesisKey(t *testing.T) {
 	_, err := Open(Config{Dir: t.TempDir(), StreamAuthURL: "https://127.0.0.1:1"})
 	if err == nil || !strings.Contains(err.Error(), "ACTIVATE") {
 		t.Fatalf("Open = %v, want the ACTIVATE-not-implemented error", err)
+	}
+}
+
+func TestRoundTripRefusesPlainHTTP(t *testing.T) {
+	h, _ := testHead(t)
+	client := &http.Client{Transport: &signingTransport{head: h, base: &captureTransport{}}}
+	_, err := client.Post("http://api.kubecost.io/metrics", "application/json", strings.NewReader("{}"))
+	if err == nil || !strings.Contains(err.Error(), "only https") {
+		t.Fatalf("Post over http = %v, want a refusal", err)
+	}
+}
+
+func TestRoundTripSignsTheQueryAndEscapedPath(t *testing.T) {
+	h, _ := testHead(t)
+	head, _ := h.current()
+	base := &captureTransport{}
+	client := &http.Client{Transport: &signingTransport{head: h, base: base}}
+	resp, err := client.Get("https://api.kubecost.io/a%2Fb?target=x")
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	empty := sha512.Sum384(nil)
+	good := streamsig.Fields{Method: "GET", Path: "/a%2Fb?target=x", BodyHash: empty[:], Host: "api.kubecost.io"}
+	if err := streamsig.Verify(good, base.req.Header.Get(streamsig.Header), head.Cert.PublicKey); err != nil {
+		t.Fatalf("Verify over the full target: %v", err)
+	}
+	for _, bad := range []string{"/a%2Fb?target=y", "/a/b?target=x", "/a%2Fb"} {
+		f := good
+		f.Path = bad
+		if err := streamsig.Verify(f, base.req.Header.Get(streamsig.Header), head.Cert.PublicKey); err == nil {
+			t.Errorf("Verify accepted a different target %q", bad)
+		}
+	}
+}
+
+func TestWritePrivateReplacesALooseKeyFile(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "recovery.key")
+	if err := os.WriteFile(path, []byte("old"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := writePrivate(path, []byte("new")); err != nil {
+		t.Fatal(err)
+	}
+	info, err := os.Stat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Mode().Perm() != 0o600 {
+		t.Errorf("mode = %o, want 0600", info.Mode().Perm())
+	}
+	got, _ := os.ReadFile(path)
+	if string(got) != "new" {
+		t.Errorf("content = %q", got)
+	}
+	entries, _ := os.ReadDir(filepath.Dir(path))
+	if len(entries) != 1 {
+		t.Errorf("temp file left behind: %d entries", len(entries))
 	}
 }

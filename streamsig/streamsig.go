@@ -20,7 +20,10 @@ const (
 )
 
 type Fields struct {
-	Method   string
+	Method string
+	// Path is the request target as sent, URL.RequestURI(): escaped path plus
+	// query. TODO(design): THE DESIGN SAYS "path"; WHETHER THAT INCLUDES THE
+	// QUERY AND KEEPS ESCAPES IS NOT STATED. THE TESTBED SIGNS THE FULL TARGET.
 	Path     string
 	BodyHash []byte // SHA-384 of the body
 	Host     string
