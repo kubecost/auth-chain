@@ -26,5 +26,5 @@ type StatusRequest struct {
 
 type StatusResponse struct {
 	Status string // TODO(design): STATUS VALUES ARE active, held, halted, stale, pending; THE WIRE FORM IS UNSPECIFIED
-	Origin []byte // the exact bytes block #1 and every later block carry; empty until approved
+	Origin []byte // the exact bytes the next blocks carry; without the approval fields while pending
 }

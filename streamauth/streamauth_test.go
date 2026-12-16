@@ -93,41 +93,45 @@ func TestGenesisRejectsBadRequests(t *testing.T) {
 	}
 }
 
+// TestStatusCompletesTheOrigin
+// "Stream status after genesis: `active` on W3ID and on workload identity with
+// the queue off; `pending` on the token tier and on workload identity with the
+// queue on." After genesis, status is pending with the unapproved Origin; after
+// a valid EXTEND it is active with the completed Origin.
 func TestStatusCompletesTheOrigin(t *testing.T) {
 	s := New()
-	var gen api.GenesisResponse
-	if rec := post(t, s, "/genesis", testGenesisRequest, &gen); rec.Code != http.StatusOK {
-		t.Fatalf("genesis: %d", rec.Code)
-	}
-	before := time.Now()
+	e := enroll(t, s)
+	streamID := e.genesis.Block.Stream.ID
+
 	var st api.StatusResponse
-	if rec := post(t, s, "/status", api.StatusRequest{StreamID: gen.StreamID}, &st); rec.Code != http.StatusOK {
+	if rec := post(t, s, "/status", api.StatusRequest{StreamID: streamID}, &st); rec.Code != http.StatusOK {
+		t.Fatalf("status: %d: %s", rec.Code, rec.Body)
+	}
+	if st.Status != "pending" {
+		t.Errorf("status before EXTEND = %q, want pending", st.Status)
+	}
+	if !bytes.Equal(st.Origin, e.genesis.Block.RawOrigin()) {
+		t.Error("status before EXTEND returned other bytes than genesis")
+	}
+
+	before := time.Now()
+	req := api.ExtendRequest{HeadHash: e.genesis.Block.Hash(), Head: e.head.Block.DER(), Recovery: e.recovery.Block.DER()}
+	if rec := postAs(t, s, e.genesis.Block.Cert, req); rec.Code != http.StatusOK {
+		t.Fatalf("extend: %d: %s", rec.Code, rec.Body)
+	}
+	if rec := post(t, s, "/status", api.StatusRequest{StreamID: streamID}, &st); rec.Code != http.StatusOK {
 		t.Fatalf("status: %d: %s", rec.Code, rec.Body)
 	}
 	if st.Status != "active" {
-		t.Errorf("status = %q", st.Status)
+		t.Errorf("status after EXTEND = %q, want active", st.Status)
 	}
-
-	id := block.SPIFFEID{TrustDomain: "kubecost.io", Tenant: "acme-7f3a", Agent: "prod-east-01"}
-	g, err := block.NewGenesis(block.GenesisParams{ID: id, StreamID: gen.StreamID, Origin: gen.Origin})
-	if err != nil {
-		t.Fatal(err)
-	}
-	head, recovery, err := block.NewChildren(block.ChildParams{Parent: g.Block, ParentKey: g.Key, Origin: st.Origin})
-	if err != nil {
-		t.Fatalf("NewChildren from the status reply: %v", err)
-	}
-	for _, c := range []*block.Block{head.Block, recovery.Block} {
-		if err := block.VerifyChild(g.Block, c); err != nil {
-			t.Fatalf("VerifyChild(%s): %v", c.Stream.Role, err)
-		}
-	}
-	o := head.Block.Origin
+	o := decodedOrigin(t, e, st.Origin)
 	if o.ApprovedBy != "testbed" || o.ApprovedAt.Before(before.Truncate(time.Second)) {
 		t.Errorf("approval = %q at %v", o.ApprovedBy, o.ApprovedAt)
 	}
-	if o.Bootstrap != g.Block.Origin.Bootstrap || !bytes.Equal(o.TokenFP, g.Block.Origin.TokenFP) || o.IssuedBy != g.Block.Origin.IssuedBy {
-		t.Error("status changed a non-approval Origin field")
+	g := e.genesis.Block.Origin
+	if o.Bootstrap != g.Bootstrap || !bytes.Equal(o.TokenFP, g.TokenFP) || o.IssuedBy != g.IssuedBy {
+		t.Error("approval changed a non-approval Origin field")
 	}
 }
 
@@ -138,8 +142,9 @@ func TestStatusRejectsUnknownStream(t *testing.T) {
 	}
 }
 
-// enrolled runs genesis and status against s and mints block #0 and the
-// children #1 and #1R, as enroll and the client's first run would.
+// enrolled runs genesis against s and mints block #0 and the children #1 and
+// #1R with the genesis Origin, as enroll and the client's first run would.
+// "On every tier the agent's first act is EXTEND, before approval"
 type enrolled struct {
 	genesis        block.Minted
 	head, recovery block.Minted
@@ -151,20 +156,27 @@ func enroll(t *testing.T, s *Server) enrolled {
 	if rec := post(t, s, "/genesis", testGenesisRequest, &gen); rec.Code != http.StatusOK {
 		t.Fatalf("genesis: %d", rec.Code)
 	}
-	var st api.StatusResponse
-	if rec := post(t, s, "/status", api.StatusRequest{StreamID: gen.StreamID}, &st); rec.Code != http.StatusOK {
-		t.Fatalf("status: %d", rec.Code)
-	}
 	id := block.SPIFFEID{TrustDomain: "kubecost.io", Tenant: "acme-7f3a", Agent: "prod-east-01"}
 	g, err := block.NewGenesis(block.GenesisParams{ID: id, StreamID: gen.StreamID, Origin: gen.Origin})
 	if err != nil {
 		t.Fatal(err)
 	}
-	head, recovery, err := block.NewChildren(block.ChildParams{Parent: g.Block, ParentKey: g.Key, Origin: st.Origin})
+	head, recovery, err := block.NewChildren(block.ChildParams{Parent: g.Block, ParentKey: g.Key, Origin: gen.Origin})
 	if err != nil {
 		t.Fatal(err)
 	}
 	return enrolled{genesis: g, head: head, recovery: recovery}
+}
+
+// decodedOrigin reads Origin bytes streamauth returned the way the client's
+// later blocks will carry them: minted into a child of the genesis and parsed.
+func decodedOrigin(t *testing.T, e enrolled, raw []byte) block.Origin {
+	t.Helper()
+	head, _, err := block.NewChildren(block.ChildParams{Parent: e.genesis.Block, ParentKey: e.genesis.Key, Origin: raw})
+	if err != nil {
+		t.Fatalf("NewChildren with the returned Origin: %v", err)
+	}
+	return head.Block.Origin
 }
 
 // postAs sends an EXTEND with presented as the handshake certificate, as the
@@ -186,17 +198,28 @@ func postAs(t *testing.T, s *Server, presented *x509.Certificate, req api.Extend
 
 // TestExtendAcceptsValidChildren
 // Through the enroll helper, runs the whole sequence a real client goes through before its first post:
-// 1. POST /genesis to the handler, getting a stream id and the Origin bytes (From genesis, the approval fields are empty)
-// 2. POST /status, getting the approved Origin bytes (From status, the same text with those two fields filled in).
-// 3. block.NewGenesis with the genesis bytes, standing in for cmd/enroll.
-// 4. block.NewChildren with the status bytes, standing in for the client's first run.
-// 5. POST /extend, presenting the genesis certificate, with #1 and #1R in the body.
+// 1. POST /genesis to the handler, getting a stream id and the Origin bytes (the approval fields are empty).
+// 2. block.NewGenesis with the genesis bytes, standing in for cmd/enroll.
+// 3. block.NewChildren with the same genesis bytes, standing in for the client's first run.
+// 4. POST /extend, presenting the genesis certificate, with #1 and #1R in the body.
+// 5. The ack carries the completed Origin: "the next EXTEND acknowledgement and
+// the status call return the completed string."
 func TestExtendAcceptsValidChildren(t *testing.T) {
 	s := New()
 	e := enroll(t, s)
 	req := api.ExtendRequest{HeadHash: e.genesis.Block.Hash(), Head: e.head.Block.DER(), Recovery: e.recovery.Block.DER()}
-	if rec := postAs(t, s, e.genesis.Block.Cert, req); rec.Code != http.StatusOK {
+	rec := postAs(t, s, e.genesis.Block.Cert, req)
+	if rec.Code != http.StatusOK {
 		t.Fatalf("status %d: %s", rec.Code, rec.Body)
+	}
+	var resp api.ExtendResponse
+	if err := json.NewDecoder(rec.Body).Decode(&resp); err != nil {
+		t.Fatalf("decode ack: %v", err)
+	}
+	o := decodedOrigin(t, e, resp.Origin)
+	g := e.genesis.Block.Origin
+	if o.ApprovedBy != "testbed" || o.Bootstrap != g.Bootstrap || !bytes.Equal(o.TokenFP, g.TokenFP) || o.IssuedBy != g.IssuedBy {
+		t.Errorf("ack Origin = %+v, want approved by testbed with the genesis bootstrap, token_fp and issued_by", o)
 	}
 }
 

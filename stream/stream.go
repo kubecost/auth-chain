@@ -38,15 +38,21 @@ type Config struct {
 }
 
 type Stream struct {
-	cfg       Config
-	head      holder
-	transport *http.Transport
-	client    *http.Client
+	cfg        Config
+	head       holder
+	transport  *http.Transport
+	client     *http.Client
+	nextOrigin []byte // the Origin bytes from the last EXTEND ack, for the rotation code (milestone 4)
 }
 
 // Open loads the stream from cfg.Dir and makes it ready to post. On the first
 // run it performs the agent's first EXTEND: "The agent's first act is EXTEND,
-// which retires #0 and deletes its key".
+// which retires #0 and deletes its key". "Approval never blocks the agent, only
+// its requests. On every tier the agent's first act is EXTEND, before approval"
+// so #1 and #1R carry the genesis Origin bytes, and "once the approval queue
+// clears the stream, the next EXTEND acknowledgement and the status call return
+// the completed string. The client copies those bytes into every block it
+// mints (decided 2026-12-15)."
 func Open(cfg Config) (*Stream, error) {
 	s := &Stream{cfg: cfg}
 	s.transport = &http.Transport{TLSClientConfig: s.head.tlsConfig()}
@@ -69,15 +75,7 @@ func Open(cfg Config) (*Stream, error) {
 	}
 	s.head.set(genesis.Block, genesis.Key)
 
-	var status api.StatusResponse
-	if err := s.call("/status", api.StatusRequest{StreamID: genesis.Block.Stream.ID}, &status); err != nil {
-		return nil, fmt.Errorf("failed to call status: %v", err.Error())
-	}
-	if len(status.Origin) == 0 {
-		// TODO(design): WAITING FOR APPROVAL IS NOT IMPLEMENTED; THE STUB APPROVES AT ONCE
-		return nil, fmt.Errorf("stream: not approved yet, status %q", status.Status)
-	}
-	head, recovery, err := block.NewChildren(block.ChildParams{Parent: genesis.Block, ParentKey: genesis.Key, Origin: status.Origin})
+	head, recovery, err := block.NewChildren(block.ChildParams{Parent: genesis.Block, ParentKey: genesis.Key, Origin: genesis.Block.RawOrigin()})
 	if err != nil {
 		return nil, fmt.Errorf("failed to mint children: %v", err.Error())
 	}
@@ -87,9 +85,11 @@ func Open(cfg Config) (*Stream, error) {
 	}
 	req := api.ExtendRequest{HeadHash: genesis.Block.Hash(), Head: head.Block.DER(), Recovery: recovery.Block.DER()}
 	// TODO(design): THE PROOF IS EMPTY; ITS CONTENTS ARE UNSPECIFIED
-	if err := s.call("/extend", req, &api.ExtendResponse{}); err != nil {
+	var resp api.ExtendResponse
+	if err := s.call("/extend", req, &resp); err != nil {
 		return nil, fmt.Errorf("failed to call extend: %v", err.Error())
 	}
+	s.nextOrigin = resp.Origin
 	s.setHead(head.Block, head.Key)
 	if err := os.Remove(keyPath); err != nil {
 		return nil, fmt.Errorf("failed to delete genesis key: %v", err.Error())

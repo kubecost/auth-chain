@@ -15,15 +15,22 @@ import (
 	"github.com/kubecost/auth-chain/streamsig"
 )
 
-// Server is the testbed streamauth: genesis and status compose Origin and
-// approve at once, EXTEND acknowledges after structural checks, verify checks
-// the signature. No ledger, no approval queue, no intrusion signals yet.
+// Server is the testbed streamauth: genesis composes Origin, EXTEND approves
+// at once and acknowledges after structural checks, status reports the stored
+// Origin, verify checks the signature. No ledger, no approval queue, no
+// intrusion signals yet.
 type Server struct {
 	mux *http.ServeMux
 
 	mu      sync.Mutex
 	origins map[string]block.Origin // stream id -> the Origin genesis composed
 }
+
+// TODO(design): STATUS VALUES ARE active, held, halted, stale, pending; THE WIRE FORM IS UNSPECIFIED
+const (
+	statusActive  = "active"
+	statusPending = "pending"
+)
 
 func New() *Server {
 	s := &Server{mux: http.NewServeMux(), origins: map[string]block.Origin{}}
@@ -84,8 +91,11 @@ func writeJSON(w http.ResponseWriter, v any) {
 	}
 }
 
-// "A status call returns the completed string once the approval queue clears
-// the stream."
+// A query, not a startup step. "Stream status after genesis: `active` on W3ID
+// and on workload identity with the queue off; `pending` on the token tier and
+// on workload identity with the queue on." "once the approval queue clears the
+// stream, the next EXTEND acknowledgement and the status call return the
+// completed string."
 func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
 	var req api.StatusRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -99,19 +109,23 @@ func (s *Server) handleStatus(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "unknown stream", http.StatusNotFound)
 		return
 	}
-	// TODO(design): APPROVAL IS FABRICATED HERE; THE REAL SOURCE IS THE APPROVAL QUEUE
-	origin.ApprovedBy = "testbed"
-	origin.ApprovedAt = time.Now()
 	encoded, err := origin.Encode()
 	if err != nil {
 		http.Error(w, fmt.Sprintf("failed to encode Origin: %v", err.Error()), http.StatusInternalServerError)
 		return
 	}
-	writeJSON(w, api.StatusResponse{Status: "active", Origin: encoded})
+	status := statusPending
+	if origin.Approved() {
+		status = statusActive
+	}
+	writeJSON(w, api.StatusResponse{Status: status, Origin: encoded})
 }
 
 // "The parent signs both children and the client sends both in one EXTEND."
 // The parent is the certificate the client presented in the mTLS handshake.
+// "Approval never blocks the agent, only its requests. On every tier the
+// agent's first act is EXTEND, before approval; a `pending` stream accepts
+// EXTEND and ACTIVATE and refuses ordinary requests."
 func (s *Server) handleExtend(w http.ResponseWriter, r *http.Request) {
 	if r.TLS == nil || len(r.TLS.PeerCertificates) != 1 {
 		http.Error(w, "exactly one client certificate is required", http.StatusUnauthorized)
@@ -156,7 +170,27 @@ func (s *Server) handleExtend(w http.ResponseWriter, r *http.Request) {
 	// TODO(design): THE PROOF IS NOT CHECKED; ITS CONTENTS ARE UNSPECIFIED
 	// No ledger yet: the head is not stored, so H1 (fork) and the retry rule are not
 	// checked, and the parent is not retired.
-	writeJSON(w, api.ExtendResponse{})
+	s.mu.Lock()
+	origin, ok := s.origins[parent.Stream.ID]
+	if ok && !origin.Approved() {
+		// TODO(design): APPROVAL IS FABRICATED HERE; THE REAL SOURCE IS THE APPROVAL QUEUE
+		origin.ApprovedBy = "testbed"
+		origin.ApprovedAt = time.Now()
+		s.origins[parent.Stream.ID] = origin
+	}
+	s.mu.Unlock()
+	if !ok {
+		http.Error(w, "unknown stream", http.StatusNotFound)
+		return
+	}
+	// "once the approval queue clears the stream, the next EXTEND
+	// acknowledgement and the status call return the completed string."
+	encoded, err := origin.Encode()
+	if err != nil {
+		http.Error(w, fmt.Sprintf("failed to encode Origin: %v", err.Error()), http.StatusInternalServerError)
+		return
+	}
+	writeJSON(w, api.ExtendResponse{Origin: encoded})
 }
 
 // "The service hashes the certificate, looks the hash up, gates on stream

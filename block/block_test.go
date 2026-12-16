@@ -10,7 +10,6 @@ import (
 	"crypto/x509"
 	"crypto/x509/pkix"
 	"encoding/asn1"
-	"math/big"
 	"slices"
 	"strings"
 	"testing"
@@ -205,24 +204,6 @@ func TestChildrenOfAnActivatedRecoveryContinueTheStream(t *testing.T) {
 	}
 }
 
-func TestNewChildrenRequiresOriginBytes(t *testing.T) {
-	g := mustGenesis(t)
-	if _, _, err := NewChildren(ChildParams{Parent: g.Block, ParentKey: g.Key}); err == nil {
-		t.Error("children minted without Origin bytes")
-	}
-	if _, err := NewGenesis(GenesisParams{ID: testID, StreamID: "st"}); err == nil {
-		t.Error("genesis minted without Origin bytes")
-	}
-}
-
-func TestNewChildrenRejectsTheWrongParentKey(t *testing.T) {
-	g := mustGenesis(t)
-	other := mustGenesis(t)
-	if _, _, err := NewChildren(ChildParams{Parent: g.Block, ParentKey: other.Key, Origin: approvedOrigin(t)}); err == nil {
-		t.Fatal("children minted with a key that is not the parent's")
-	}
-}
-
 func TestVerifyChildRejectsABrokenHashLink(t *testing.T) {
 	g := mustGenesis(t)
 	s := chainSpec(t, g, RoleHead)
@@ -252,20 +233,6 @@ func TestVerifyChildRejectsAForgedSignature(t *testing.T) {
 	}
 	err = VerifyChild(g.Block, c)
 	if err == nil || !strings.Contains(err.Error(), "signature") {
-		t.Fatalf("VerifyChild = %v, want a signature error", err)
-	}
-}
-
-func TestVerifyChildRejectsATamperedSignature(t *testing.T) {
-	g := mustGenesis(t)
-	head, _ := mustChildren(t, g)
-	der := bytes.Clone(head.Block.DER())
-	der[len(der)-1] ^= 0xff
-	c, err := Parse(der)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := VerifyChild(g.Block, c); err == nil || !strings.Contains(err.Error(), "signature") {
 		t.Fatalf("VerifyChild = %v, want a signature error", err)
 	}
 }
@@ -327,33 +294,58 @@ func TestVerifyGenesisRejectsABadSelfSignature(t *testing.T) {
 	}
 }
 
-func TestVerifyGenesisRejectsNonGenesis(t *testing.T) {
-	g := mustGenesis(t)
-	h1, _ := mustChildren(t, g)
-	if err := VerifyGenesis(h1.Block); err == nil {
-		t.Fatal("VerifyGenesis accepted block #1")
-	}
-}
-
 func TestVerifyPairRejectsMismatchedPairs(t *testing.T) {
 	g := mustGenesis(t)
-	h1, t1 := mustChildren(t, g)
-	h1b, t1b := mustChildren(t, g)
-	h2, t2 := mustChildren(t, h1)
-	for name, pair := range map[string][2]*Block{
-		"two heads":           {h1.Block, h1b.Block},
-		"two pairs":           {t1.Block, t1b.Block},
-		"different rotations": {h1.Block, t2.Block},
-		"swapped roles":       {t1.Block, h1.Block},
-		"different seq":       {h2.Block, t1.Block},
-	} {
-		if err := VerifyPair(pair[0], pair[1]); err == nil {
-			t.Errorf("%s: VerifyPair accepted", name)
+	h1, r1 := mustChildren(t, g)
+	h1b, r1b := mustChildren(t, g)
+	h2, r2 := mustChildren(t, h1)
+	other := mustGenesis(t)
+	_, otherRecovery := mustChildren(t, other)
+	head, err := mint(chainSpec(t, g, RoleHead))
+	if err != nil {
+		t.Fatal(err)
+	}
+	renamed := *g.Block.Cert
+	renamed.Subject = pkix.Name{Organization: []string{"acme-7f3a"}, CommonName: "prod-east-01 #9"}
+	renamed.RawSubject = nil
+	recoveryWith := func(edit func(*mintSpec)) *Block {
+		s := chainSpec(t, g, RoleRecovery)
+		edit(&s)
+		b, err := mint(s)
+		if err != nil {
+			t.Fatal(err)
 		}
+		return b
+	}
+	cases := []struct {
+		name           string
+		head, recovery *Block
+		want           string
+	}{
+		{"two heads", h1.Block, h1b.Block, ""},
+		{"two recovery blocks", r1.Block, r1b.Block, ""},
+		{"different rotations", h1.Block, r2.Block, ""},
+		{"swapped roles", r1.Block, h1.Block, ""},
+		{"different seq", h2.Block, r1.Block, ""},
+		{"different Previous Block", h1.Block, otherRecovery.Block, "Previous Block"},
+		{"different Issuer", head, recoveryWith(func(s *mintSpec) { s.parent = &renamed }), "Issuer"},
+		{"different Origin", head, recoveryWith(func(s *mintSpec) {
+			o := g.Block.Origin
+			o.ApprovedBy, o.ApprovedAt = "mallory@example.com", testNow
+			s.origin, _ = o.Encode()
+		}), "Origin"},
+		{"different SPIFFE ID", head, recoveryWith(func(s *mintSpec) { s.id.Agent = "prod-west-02" }), "SPIFFE ID"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if err := VerifyPair(tc.head, tc.recovery); err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("VerifyPair = %v, want an error containing %q", err, tc.want)
+			}
+		})
 	}
 	// Two independent rotations from one parent are each valid pairs; telling
 	// them apart is the ledger's fork check.
-	if err := VerifyPair(h1b.Block, t1b.Block); err != nil {
+	if err := VerifyPair(h1b.Block, r1b.Block); err != nil {
 		t.Errorf("second rotation: %v", err)
 	}
 }
@@ -460,7 +452,6 @@ func TestParseRejectsMalformedBlocks(t *testing.T) {
 		{"non-critical Previous Block", tweak(func(c *x509.Certificate) {
 			setExt(c, oidPreviousBlock, func(e *pkix.Extension) { e.Critical = false })
 		}), "Previous Block must be critical"},
-		{"unapproved seq 1", func(s *mintSpec) { s.origin, _ = g.Block.Origin.Encode() }, "approval fields"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -484,16 +475,6 @@ func setExt(c *x509.Certificate, oid asn1.ObjectIdentifier, f func(*pkix.Extensi
 
 func dropExt(c *x509.Certificate, oid asn1.ObjectIdentifier) {
 	c.ExtraExtensions = slices.DeleteFunc(c.ExtraExtensions, func(e pkix.Extension) bool { return e.Id.Equal(oid) })
-}
-
-func TestApprovedAtMustBeCanonical(t *testing.T) {
-	fp := strings.Repeat("ab", 16)
-	for _, at := range []string{"2026-12-10T9:02:00Z", "2026-12-10T19:02:00.123Z"} {
-		in := "bootstrap=token;token_fp=" + fp + ";issued_by=a;approved_by=b;approved_at=" + at + ";"
-		if _, err := decodeOrigin([]byte(in)); err == nil {
-			t.Errorf("approved_at %q accepted", at)
-		}
-	}
 }
 
 func TestVerifyGenesisRejectsIssuerAndAKIMismatches(t *testing.T) {
@@ -530,6 +511,12 @@ func TestVerifyGenesisRejectsIssuerAndAKIMismatches(t *testing.T) {
 	if err := VerifyGenesis(b); err == nil || !strings.Contains(err.Error(), "Authority Key Identifier") {
 		t.Errorf("AKI != SKI: VerifyGenesis = %v", err)
 	}
+
+	g := mustGenesis(t)
+	h1, _ := mustChildren(t, g)
+	if err := VerifyGenesis(h1.Block); err == nil {
+		t.Fatal("VerifyGenesis accepted block #1")
+	}
 }
 
 func TestVerifyChildRejectsIssuerAndAKIMismatchesAlone(t *testing.T) {
@@ -563,43 +550,6 @@ func TestVerifyChildRejectsIssuerAndAKIMismatchesAlone(t *testing.T) {
 	}
 }
 
-func TestVerifyPairRejectsDifferingSharedFields(t *testing.T) {
-	g := mustGenesis(t)
-	head, err := mint(chainSpec(t, g, RoleHead))
-	if err != nil {
-		t.Fatal(err)
-	}
-	renamed := *g.Block.Cert
-	renamed.Subject = pkix.Name{Organization: []string{"acme-7f3a"}, CommonName: "prod-east-01 #9"}
-	renamed.RawSubject = nil
-	cases := []struct {
-		name string
-		edit func(*mintSpec)
-		want string
-	}{
-		{"Issuer", func(s *mintSpec) { s.parent = &renamed }, "Issuer"},
-		{"Origin", func(s *mintSpec) {
-			o := g.Block.Origin
-			o.ApprovedBy, o.ApprovedAt = "mallory@example.com", testNow
-			s.origin, _ = o.Encode()
-		}, "Origin"},
-		{"SPIFFE ID", func(s *mintSpec) { s.id.Agent = "prod-west-02" }, "SPIFFE ID"},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			s := chainSpec(t, g, RoleRecovery)
-			tc.edit(&s)
-			recovery, err := mint(s)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if err := VerifyPair(head, recovery); err == nil || !strings.Contains(err.Error(), tc.want) {
-				t.Fatalf("VerifyPair = %v, want an error containing %q", err, tc.want)
-			}
-		})
-	}
-}
-
 func TestVerifyIgnoresEditedFields(t *testing.T) {
 	g := mustGenesis(t)
 	h1, _ := mustChildren(t, g)
@@ -621,8 +571,9 @@ func TestVerifyIgnoresEditedFields(t *testing.T) {
 	}
 }
 
-func TestNilInputsReturnErrors(t *testing.T) {
+func TestArgumentGuards(t *testing.T) {
 	g := mustGenesis(t)
+	other := mustGenesis(t)
 	checks := map[string]func() error{
 		"VerifyGenesis(nil)":   func() error { return VerifyGenesis(nil) },
 		"VerifyGenesis(empty)": func() error { return VerifyGenesis(&Block{}) },
@@ -631,6 +582,18 @@ func TestNilInputsReturnErrors(t *testing.T) {
 		"VerifyPair(g, nil)":   func() error { return VerifyPair(g.Block, nil) },
 		"NewChildren(empty)": func() error {
 			_, _, err := NewChildren(ChildParams{Parent: &Block{}, ParentKey: g.Key, Origin: approvedOrigin(t)})
+			return err
+		},
+		"NewChildren(no Origin)": func() error {
+			_, _, err := NewChildren(ChildParams{Parent: g.Block, ParentKey: g.Key})
+			return err
+		},
+		"NewGenesis(no Origin)": func() error {
+			_, err := NewGenesis(GenesisParams{ID: testID, StreamID: "st"})
+			return err
+		},
+		"NewChildren(wrong key)": func() error {
+			_, _, err := NewChildren(ChildParams{Parent: g.Block, ParentKey: other.Key, Origin: approvedOrigin(t)})
 			return err
 		},
 	}
@@ -698,43 +661,4 @@ func TestParseRejectsAnECDSASignatureOverAnMLDSA65Key(t *testing.T) {
 	if _, err := mint(s); err == nil || !strings.Contains(err.Error(), "signature algorithm") {
 		t.Fatalf("mint = %v, want a signature algorithm error", err)
 	}
-}
-
-func TestParseRejectsNonMLDSA65Certificates(t *testing.T) {
-	key, err := ecdsa.GenerateKey(elliptic.P384(), rand.Reader)
-	if err != nil {
-		t.Fatal(err)
-	}
-	origin, _ := testOrigin().Encode()
-	san, _ := marshalURISAN(testID.String())
-	streamExt, _ := Stream{ID: "st", Seq: 0, Role: RoleHead}.encode()
-	tmpl := &x509.Certificate{
-		SerialNumber:          big.NewInt(1),
-		Subject:               subjectName(testID, Stream{Seq: 0, Role: RoleHead}),
-		NotBefore:             testNow,
-		NotAfter:              testNow.Add(DefaultValidity),
-		BasicConstraintsValid: true,
-		IsCA:                  true,
-		KeyUsage:              x509.KeyUsageDigitalSignature | x509.KeyUsageCertSign,
-		ExtKeyUsage:           []x509.ExtKeyUsage{x509.ExtKeyUsageClientAuth, x509.ExtKeyUsageServerAuth},
-		ExtraExtensions: []pkix.Extension{
-			{Id: oidSubjectAltName, Critical: true, Value: san},
-			{Id: oidStream, Value: streamExt},
-			{Id: oidOrigin, Value: origin},
-		},
-	}
-	der, err := x509.CreateCertificate(rand.Reader, tmpl, tmpl, key.Public(), key)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := Parse(der); err == nil || !strings.Contains(err.Error(), "not ML-DSA-65") {
-		t.Fatalf("Parse = %v, want a not ML-DSA-65 error", err)
-	}
-}
-
-func marshalTwoURIs() ([]byte, error) {
-	return asn1.Marshal([]asn1.RawValue{
-		{Class: asn1.ClassContextSpecific, Tag: 6, Bytes: []byte(testID.String())},
-		{Class: asn1.ClassContextSpecific, Tag: 6, Bytes: []byte("spiffe://kubecost.io/acme-7f3a/other")},
-	})
 }

@@ -9,6 +9,9 @@ type ExtendRequest struct {
 	Proof    []byte // TODO(design): CONTENTS UNSPECIFIED
 }
 
-// An acknowledgement. Origin comes from the genesis and status replies, never
-// from EXTEND (decided 2026-12-15).
-type ExtendResponse struct{}
+// "once the approval queue clears the stream, the next EXTEND acknowledgement
+// and the status call return the completed string. The client copies those
+// bytes into every block it mints (decided 2026-12-15)."
+type ExtendResponse struct {
+	Origin []byte // the exact bytes the next blocks carry; without the approval fields while pending
+}

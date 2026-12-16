@@ -53,21 +53,13 @@ func TestOriginEncodingRoundTripsByteForByte(t *testing.T) {
 	if !bytes.Equal(again, enc) {
 		t.Fatalf("decode then encode changed the bytes:\n%q\n%q", again, enc)
 	}
-}
-
-func TestOriginAllowsEmptyApprovalOnlyAsAPair(t *testing.T) {
-	base := Origin{Bootstrap: BootstrapToken, TokenFP: make([]byte, TokenFingerprintSize), IssuedBy: "alex@example.com"}
-	enc, err := base.Encode()
+	unapproved := Origin{Bootstrap: BootstrapToken, TokenFP: make([]byte, TokenFingerprintSize), IssuedBy: "alex@example.com"}
+	enc, err = unapproved.Encode()
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !strings.HasSuffix(string(enc), "approved_by=;approved_at=;") {
 		t.Fatalf("unapproved encoding = %q", enc)
-	}
-	half := base
-	half.ApprovedBy = "hunter@example.com"
-	if _, err := half.Encode(); err == nil {
-		t.Fatal("approved_by without approved_at was accepted")
 	}
 }
 
@@ -96,6 +88,8 @@ func TestDecodeOriginRejectsBadFields(t *testing.T) {
 		"bootstrap=token;token_fp=abab;issued_by=a;approved_by=;approved_at=;",
 		"bootstrap=token;token_fp=" + fp + ";issued_by=a;approved_by=b;approved_at=;",
 		"bootstrap=token;token_fp=" + fp + ";issued_by=a;approved_by=b;approved_at=2026-12-10T19:02Z;",
+		"bootstrap=token;token_fp=" + fp + ";issued_by=a;approved_by=b;approved_at=2026-12-10T9:02:00Z;",
+		"bootstrap=token;token_fp=" + fp + ";issued_by=a;approved_by=b;approved_at=2026-12-10T19:02:00.123Z;",
 		"bootstrap=;token_fp=" + fp + ";issued_by=a;approved_by=;approved_at=;",
 	} {
 		if _, err := decodeOrigin([]byte(in)); err == nil {

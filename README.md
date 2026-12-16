@@ -28,12 +28,7 @@ cmd/client
   --> stream.Open(cfg)
         --> readMinted(genesis.crt, genesis.key); block.VerifyGenesis
         --> holder.set(#0)                        streamauth calls present genesis over mTLS
-        --> call POST /status  (api.StatusRequest)
-            --> cmd/streamauth: streamauth.handleStatus
-                  --> origins[streamID] + approval "testbed", now   (stub: fabricated)
-                  --> Encode()
-            <-- api.StatusResponse{Status: active, Origin}
-        --> block.NewChildren(#0, Origin: status bytes)        mints #1 and #1R
+        --> block.NewChildren(#0, Origin: genesis bytes)       mints #1 and #1R
         --> writeMinted: recovery.crt, recovery.key (0600)
                                         "writes the new twin before sending EXTEND"
         --> call POST /extend  (api.ExtendRequest)
@@ -42,7 +37,8 @@ cmd/client
                   --> HeadHash == parent.Hash()
                   --> block.Parse x2, VerifyChild x2, VerifyPair
                   --> store head, retire parent, H1, retry rule   (stub: none, no ledger)
-            <-- api.ExtendResponse{}   ack
+                  --> approval "testbed", now; origins[id] = completed   (stub: fabricated)
+            <-- api.ExtendResponse{Origin: completed}   ack; Origin for the next blocks
         --> holder.set(#1)
         --> delete genesis.key                    "retires #0 and deletes its key"
   --> s.HTTPClient()                              built in Open on the holder:
@@ -75,6 +71,14 @@ client.Post("/metrics", body)
                     --> allow: withIdentity(ctx)  (fork or reject: 401; call failed: 502)
                     --> handleMetrics: middleware.IdentityFrom; log; 204
   <-- 204 No Content
+
+
+STATUS  (a query, any time)
+
+  --> call POST /status  (api.StatusRequest)
+      --> cmd/streamauth: streamauth.handleStatus
+            --> origins[streamID]; status pending or active
+      <-- api.StatusResponse{Status, Origin}
 
 
 NOT YET

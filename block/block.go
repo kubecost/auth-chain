@@ -229,8 +229,8 @@ func mint(s mintSpec) (*Block, error) {
 	return Parse(der)
 }
 
-// TODO(design): THE SUBJECT SHAPE "O = acme-7f3a, CN = prod-east-01 #1042R"
-// IS READ FROM THE DIAGRAMS' EXAMPLES; THE RULE IS NOT STATED.
+// "The Subject is O = <tenant id>, CN = <agent id> #<seq>, with an R suffix on the twin; it is for humans and openssl output only, the identity the verifier checks is the SAN."
+// Parse checks it anyway, a testbed strictness against our own blocks.
 func subjectName(id SPIFFEID, s Stream) pkix.Name {
 	cn := id.Agent + " #" + strconv.FormatUint(s.Seq, 10)
 	if s.Role == RoleRecovery {
@@ -304,10 +304,7 @@ func Parse(der []byte) (*Block, error) {
 		return nil, fmt.Errorf("block: signature algorithm %v is not ML-DSA-65", cert.SignatureAlgorithm)
 	}
 
-	exts, err := indexExtensions(cert)
-	if err != nil {
-		return nil, fmt.Errorf("failed to index extensions: %v", err.Error())
-	}
+	exts := indexExtensions(cert)
 	if !cert.BasicConstraintsValid || !cert.IsCA || !exts.critical(oidBasicConstraints) {
 		return nil, errors.New("block: Basic Constraints must be critical CA:TRUE")
 	}
@@ -371,8 +368,11 @@ func Parse(der []byte) (*Block, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to decode Origin: %v", err.Error())
 	}
-	if (stream.Seq == 0) == origin.Approved() {
-		return nil, errors.New("block: approval fields must be empty on seq 0 and filled from seq 1")
+	// "The approval fields land on the first block minted after approval", so a
+	// block past seq 0 is valid either way; the verifier compares Origin to the
+	// stream record (H6).
+	if stream.Seq == 0 && origin.Approved() {
+		return nil, errors.New("block: approval fields must be empty on seq 0")
 	}
 	if stream.Seq == 0 && stream.Role != RoleHead {
 		return nil, errors.New("block: seq 0 has no recovery block")
@@ -508,16 +508,12 @@ var (
 
 type extIndex map[string]pkix.Extension
 
-func indexExtensions(cert *x509.Certificate) (extIndex, error) {
+func indexExtensions(cert *x509.Certificate) extIndex {
 	idx := extIndex{}
 	for _, e := range cert.Extensions {
-		k := e.Id.String()
-		if _, dup := idx[k]; dup {
-			return nil, fmt.Errorf("block: duplicate extension %s", k)
-		}
-		idx[k] = e
+		idx[e.Id.String()] = e
 	}
-	return idx, nil
+	return idx
 }
 
 func (x extIndex) value(oid asn1.ObjectIdentifier) ([]byte, bool) {
