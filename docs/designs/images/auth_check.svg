@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="940" viewBox="0 0 1560 940">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="32" y="37.3" font-family="Arial" font-size="18" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">AuthChain: standalone credential check   (draft v0.3)</text>
+<text x="32" y="55.5" font-family="Arial" font-size="12" fill="#555555" text-anchor="start" xml:space="preserve">What sits on the client, the chain of certificate blocks, an example mTLS request, and the server checking it against Postgres</text>
+<rect x="30" y="90" width="430" height="520" rx="10" fill="#EAF2FB" stroke="#2F6DB5" stroke-width="2"/>
+<text x="44" y="114.4" font-family="Arial" font-size="15" fill="#2F6DB5" text-anchor="start" font-weight="bold" xml:space="preserve">CLIENT</text>
+<text x="44" y="131.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve">Metrics agent, one process per identity</text>
+<text x="44" y="146.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">App + chainauth library: in-process, no agent, no proxy</text>
+<rect x="48" y="170" width="394" height="292" fill="#FFFFFF" stroke="#2F6DB5" stroke-width="1.5"/>
+<text x="56" y="188.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">~/.chainauth/chains/ch_7Q2k9/   (0700)</text>
+<text x="56" y="203.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">  chain.json   metadata, below</text>
+<text x="56" y="218.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">  head.crt      cert #1042, public  (sk_1042: memory only)</text>
+<text x="56" y="233.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">  recovery.crt  cert #1042R, public, pending</text>
+<text x="56" y="248.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#B5651D" text-anchor="start" xml:space="preserve">  recovery.key  sk_1042R  (0600, restart only)</text>
+<text x="56" y="263.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">  retired/      certs #1038..#1041R, public</text>
+<text x="56" y="278.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve"></text>
+<text x="56" y="293.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">chain.json</text>
+<text x="56" y="308.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">{</text>
+<text x="56" y="323.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">  &quot;chain_id&quot;: &quot;ch_7Q2k9&quot;,</text>
+<text x="56" y="338.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">  &quot;spiffe_id&quot;: &quot;spiffe://kubecost.io/</text>
+<text x="56" y="353.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">                acme-7f3a/prod-east-01&quot;,</text>
+<text x="56" y="368.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">  &quot;tier&quot;:      &quot;human&quot;,</text>
+<text x="56" y="383.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">  &quot;bootstrap&quot;: &quot;W3ID single sign-on&quot;,</text>
+<text x="56" y="398.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">  &quot;issued_by&quot;: &quot;alex@example.com&quot;,</text>
+<text x="56" y="413.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">  &quot;verifier&quot;:  &quot;https://api.kubecost.io&quot;,</text>
+<text x="56" y="428.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">  &quot;head_seq&quot;:  1042</text>
+<text x="56" y="443.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">}</text>
+<text x="50" y="483.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">What the client keeps</text>
+<text x="50" y="498.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">- sk_1042, the head key: made in the process, memory only,</text>
+<text x="50" y="513.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">  replaced every 9 minutes.</text>
+<text x="50" y="528.8" font-family="Arial" font-size="11" fill="#B5651D" text-anchor="start" xml:space="preserve">- sk_1042R, the recovery key: the one key on disk. Used only to</text>
+<text x="50" y="543.8" font-family="Arial" font-size="11" fill="#B5651D" text-anchor="start" xml:space="preserve">  resume this chain after a restart; void after the next rotation.</text>
+<text x="50" y="558.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">- Retired certs are public; kept for audit only.</text>
+<text x="50" y="573.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">- Nothing issued by the server. No background agent.</text>
+<text x="50" y="588.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">- issued_by = the human accountable for this chain.</text>
+<rect x="30" y="630" width="430" height="270" rx="10" fill="#FFFFFF" stroke="#999999" stroke-width="1.5"/>
+<text x="44" y="651.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">IDENTITY SPECTRUM (what seeds the genesis block)</text>
+<text x="44" y="667.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve"></text>
+<text x="44" y="683.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">Human laptop: W3ID single sign-on (SSO)</text>
+<text x="44" y="698.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">   high security, auto-approved, no further steps</text>
+<text x="44" y="714.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">Workload identity (ID)</text>
+<text x="44" y="729.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">   medium security, approval queue optional*</text>
+<text x="44" y="745.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">Enrollment token, held by CI/CD or an operator, never by the agent</text>
+<text x="44" y="760.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">   low security, approval queue required; the agent receives only</text>
+<text x="44" y="775.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">   the genesis block the token minted</text>
+<text x="44" y="791.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve"></text>
+<text x="44" y="806.1" font-family="Arial" font-size="10" fill="#555555" text-anchor="start" font-style="italic" xml:space="preserve">* configurable per tenant; approvals can be done in bulk</text>
+<text x="44" y="820.1" font-family="Arial" font-size="10" fill="#555555" text-anchor="start" font-style="italic" xml:space="preserve">Used once, at genesis, and recorded in every block&#x27;s Origin ext.</text>
+<text x="44" y="834.1" font-family="Arial" font-size="10" fill="#555555" text-anchor="start" font-style="italic" xml:space="preserve">A restart resumes the same chain with the recovery cert.</text>
+<rect x="490" y="90" width="540" height="406" rx="10" fill="#EEF7EE" stroke="#3A8A3A" stroke-width="2"/>
+<text x="504" y="114.4" font-family="Arial" font-size="15" fill="#3A8A3A" text-anchor="start" font-weight="bold" xml:space="preserve">THE CHAIN   ch_7Q2k9</text>
+<text x="504" y="130.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">tenant acme-7f3a  &gt;  agent prod-east-01  (SPIFFE ID = tenant-id/agent-id)</text>
+<rect x="508" y="150" width="118" height="68" fill="#FFFFFF" stroke="#3A8A3A" stroke-width="1.5"/>
+<text x="514" y="167.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">#0  genesis</text>
+<text x="514" y="182.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">seeded at bootstrap</text>
+<text x="514" y="196.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">(W3ID | workload | token)</text>
+<rect x="652" y="150" width="64" height="68" fill="#FFFFFF" stroke="#3A8A3A" stroke-width="1.5"/>
+<text x="684.0" y="187.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="middle" font-weight="bold" xml:space="preserve">#1</text>
+<text x="756.0" y="188.8" font-family="Arial" font-size="16" fill="#222222" text-anchor="middle" font-weight="bold" xml:space="preserve">. . .</text>
+<rect x="802" y="150" width="96" height="68" fill="#FAFAFA" stroke="#9E9E9E" stroke-width="1.5"/>
+<text x="850.0" y="167.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="middle" font-weight="bold" xml:space="preserve">#1041</text>
+<text x="850.0" y="182.1" font-family="Arial" font-size="10" fill="#9E9E9E" text-anchor="middle" font-style="italic" xml:space="preserve">retired</text>
+<text x="850.0" y="194.6" font-family="Arial" font-size="9" fill="#9E9E9E" text-anchor="middle" xml:space="preserve">public cert kept</text>
+<rect x="920" y="150" width="96" height="68" fill="#FFFFFF" stroke="#C98A00" stroke-width="2.5"/>
+<text x="968.0" y="167.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="middle" font-weight="bold" xml:space="preserve">#1042</text>
+<text x="968.0" y="182.1" font-family="Arial" font-size="10" fill="#C98A00" text-anchor="middle" font-weight="bold" xml:space="preserve">HEAD</text>
+<text x="968.0" y="194.6" font-family="Arial" font-size="9" fill="#C98A00" text-anchor="middle" xml:space="preserve">in use</text>
+<polyline points="652,170 626,170" fill="none" stroke="#2F6DB5" stroke-width="2" marker-end="url(#arr)"/>
+<polyline points="652,198 626,198" fill="none" stroke="#C98A00" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+<polyline points="920,170 898,170" fill="none" stroke="#2F6DB5" stroke-width="2" marker-end="url(#arr)"/>
+<polyline points="920,198 898,198" fill="none" stroke="#C98A00" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+<polyline points="802,170 790,170" fill="none" stroke="#2F6DB5" stroke-width="2" marker-end="url(#arr)"/>
+<polyline points="802,198 790,198" fill="none" stroke="#C98A00" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+<polyline points="726,170 716,170" fill="none" stroke="#2F6DB5" stroke-width="2" marker-end="url(#arr)"/>
+<polyline points="726,198 716,198" fill="none" stroke="#C98A00" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+<rect x="504" y="236" width="512" height="160" fill="#FFFFFF" stroke="#3A8A3A" stroke-width="1"/>
+<text x="512" y="254.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">block = X.509 certificate (SPIFFE SVID shape); see the anatomy diagram</text>
+<text x="512" y="269.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">  SAN URI    spiffe://&lt;trust-domain&gt;/&lt;tenant-id&gt;/&lt;agent-id&gt;</text>
+<text x="512" y="284.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">  CA         true        Validity   11 min (9 rotation + 2 grace)</text>
+<text x="512" y="299.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">  Chain     chain_id, seq, role head|recovery   [extension]</text>
+<text x="512" y="314.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#C98A00" text-anchor="start" xml:space="preserve">  prev_hash  SHA-384(parent cert)   [extension]</text>
+<text x="512" y="329.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#2F6DB5" text-anchor="start" xml:space="preserve">  Issuer     parent cert; ML-DSA-65 signature by the parent&#x27;s key</text>
+<text x="512" y="344.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">  Pub key    ML-DSA-65 pk_seq; the matching sk_seq stays in the client</text>
+<text x="512" y="359.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#B5651D" text-anchor="start" xml:space="preserve">  Twin       #seqR, a second child of the same parent; its key is on disk</text>
+<text x="512" y="374.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#555555" text-anchor="start" xml:space="preserve">  All algorithms quantum safe: FIPS 204 + SHA-384 + ML-KEM in TLS</text>
+<text x="506" y="416.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">Solid arrow: the child is signed by the parent&#x27;s private key. Dashed arrow: the child</text>
+<text x="506" y="431.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">carries the parent&#x27;s hash. The server verified both at every extension.</text>
+<text x="506" y="446.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">Every 9 minutes the client mints the next head and its recovery twin and switches only</text>
+<text x="506" y="461.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">after the server stores them (see the client diagram). After a restart the twin becomes</text>
+<text x="506" y="476.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">the head. The credential binds the head only; the ledger holds the chain, all public.</text>
+<polyline points="442,220 480,220 480,82 968,82 968,150" fill="none" stroke="#C98A00" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arr)"/>
+<rect x="490" y="510" width="540" height="410" rx="10" fill="#F6F6F6" stroke="#666666" stroke-width="2"/>
+<text x="504" y="535.0" font-family="Arial" font-size="13" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">EXAMPLE REQUEST  (client to server)</text>
+<text x="504" y="550.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">Mutual TLS 1.3 (mTLS, X25519MLKEM768): the client presents cert #1042</text>
+<text x="504" y="566.5" font-family="Menlo, 'Courier New', monospace" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve">GET /v1/invoices/8812 HTTP/1.1</text>
+<text x="504" y="582.5" font-family="Menlo, 'Courier New', monospace" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve">Host: api.kubecost.io</text>
+<text x="504" y="598.5" font-family="Menlo, 'Courier New', monospace" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">Chain-Sig: t=1765728000, n=Xq8vT0...3Lw,</text>
+<text x="504" y="614.5" font-family="Menlo, 'Courier New', monospace" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">            sig=base64url(MLDSA65(sk_1042, msg))</text>
+<text x="504" y="630.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve"></text>
+<text x="504" y="646.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">How the library signs the request</text>
+<text x="504" y="661.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">msg = method || path || SHA-384(body) || host || t || n</text>
+<text x="504" y="676.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">sig = ML-DSA-65.Sign(sk_1042, msg)      about 3.3 KB</text>
+<text x="504" y="692.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve"></text>
+<text x="504" y="707.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">- The handshake proves possession of sk_1042; the header binds that</text>
+<text x="504" y="722.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">  proof to this request, so a logged request cannot be replayed.</text>
+<text x="504" y="737.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">- Deploy behind L4 passthrough: the Go listener terminates TLS itself,</text>
+<text x="504" y="752.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">  since cloud load balancers cannot terminate ML-DSA client auth yet.</text>
+<text x="504" y="767.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">- No secret crosses the wire. The cert is public; the key stays home.</text>
+<text x="504" y="782.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">- Integration is one call, for example chainauth.Wrap(httpClient).</text>
+<polyline points="442,440 475,440 475,640 490,640" fill="none" stroke="#2F6DB5" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="1070" y="90" width="460" height="540" rx="10" fill="#F3EEFA" stroke="#6B4FA0" stroke-width="2"/>
+<text x="1084" y="114.4" font-family="Arial" font-size="15" fill="#6B4FA0" text-anchor="start" font-weight="bold" xml:space="preserve">CHAINAUTH SERVICE  (owns the ledger)</text>
+<text x="1084" y="130.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">Your API runs a thin middleware that hands the cert and header to this service</text>
+<text x="1084" y="146.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve"></text>
+<text x="1084" y="162.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve">1. API middleware: mTLS handshake, h = SHA-384(client cert)</text>
+<text x="1084" y="178.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve">2. Service looks h up in Postgres (one indexed read)</text>
+<rect x="1088" y="196" width="424" height="92" fill="#FFFFFF" stroke="#6B4FA0" stroke-width="1"/>
+<text x="1096" y="214.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">SELECT s.status, s.last_seen_at, c.seq, c.state, c.cert</text>
+<text x="1096" y="229.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">FROM   chain_certs c</text>
+<text x="1096" y="244.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">JOIN   chains s USING (chain_id)</text>
+<text x="1096" y="259.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">WHERE  c.cert_hash = $1;</text>
+<text x="1086" y="309.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve">3. Gate on chain status: halted refuses every call; held (quarantine)</text>
+<text x="1086" y="325.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve">   still serves requests; stale (72 h, S9) only notifies</text>
+<text x="1086" y="341.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve">4. Verify Chain-Sig (ML-DSA-65) with the cert&#x27;s public key</text>
+<text x="1086" y="357.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve">5. t within the clock window; n not seen since the last extension</text>
+<text x="1086" y="373.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve">6. Decide on c.state</text>
+<rect x="1088" y="406" width="424" height="64" fill="#E3F4E3" stroke="#2E7D32" stroke-width="1.5"/>
+<text x="1094" y="423.5" font-family="Arial" font-size="12" fill="#2E7D32" text-anchor="start" font-weight="bold" xml:space="preserve">c.state = head, signature good: ALLOW</text>
+<text x="1094" y="438.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">Attach {tenant, agent, tier, issued_by} to request context;</text>
+<text x="1094" y="453.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">touch last_seen_at; record n.</text>
+<rect x="1088" y="478" width="424" height="64" fill="#FDE7E7" stroke="#C62828" stroke-width="1.5"/>
+<text x="1094" y="495.5" font-family="Arial" font-size="12" fill="#C62828" text-anchor="start" font-weight="bold" xml:space="preserve">c.state = retired or void, or n reused (H2, H5): FORK SUSPECTED</text>
+<text x="1094" y="510.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">An old cert or spent twin was presented, or a captured request</text>
+<text x="1094" y="525.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">was replayed: a copy exists. Halt the chain and alert the team.</text>
+<rect x="1088" y="550" width="424" height="60" fill="#EEEEEE" stroke="#757575" stroke-width="1.5"/>
+<text x="1094" y="567.5" font-family="Arial" font-size="12" fill="#757575" text-anchor="start" font-weight="bold" xml:space="preserve">Unknown cert, bad signature or stale t: 401</text>
+<text x="1094" y="582.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">A pending recovery twin outside /activate is also a 401, with a finding (S11). Rate-limit.</text>
+<polyline points="1030,590 1070,590" fill="none" stroke="#333333" stroke-width="2.5" marker-end="url(#arr)"/>
+<path d="M1070,668 L1070,902 A230.0,18 0 0 0 1530,902 L1530,668 A230.0,18 0 0 0 1070,668 Z" fill="#FFF2CC" stroke="#946200" stroke-width="2"/>
+<ellipse cx="1300.0" cy="668" rx="230.0" ry="18" fill="#FFF2CC" stroke="#946200" stroke-width="2"/>
+<text x="1084" y="703.7" font-family="Arial" font-size="14" fill="#946200" text-anchor="start" font-weight="bold" xml:space="preserve">PostgreSQL</text>
+<text x="1084" y="719.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">Owned by the chainauth service alone; public material only</text>
+<text x="1084" y="734.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">chains</text>
+<text x="1084" y="749.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">  chain_id (pk), tenant_id, agent_id, tier, issued_by,</text>
+<text x="1084" y="764.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">  status active|held|halted|stale, approved_by, approved_at,</text>
+<text x="1084" y="779.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">  head_seq, last_seen_at</text>
+<text x="1084" y="794.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">chain_certs</text>
+<text x="1084" y="809.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">  pk (chain_id, seq, role head|recovery), cert_hash (indexed),</text>
+<text x="1084" y="824.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">  cert, state head|pending|retired|void, created_at, retired_at</text>
+<text x="1084" y="839.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">  retired and void certs kept for &gt;= the 72 h staleness timeout</text>
+<text x="1084" y="854.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">No private keys anywhere server-side. DR: synchronous replication;</text>
+<text x="1084" y="869.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">after a point-in-time restore, chains changed after the restore</text>
+<text x="1084" y="884.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">point are halted and re-enroll.</text>
+<polyline points="1300,630 1300,650" fill="none" stroke="#946200" stroke-width="2" marker-end="url(#arr)" marker-start="url(#arr)"/>
+<text x="1312" y="640.1" font-family="Arial" font-size="10" fill="#946200" text-anchor="start" font-style="italic" xml:space="preserve">1 round trip</text>
+</svg>

@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1250" viewBox="0 0 1600 1250">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="32" y="37.3" font-family="Arial" font-size="18" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">AuthChain: the client and its certificate chain   (draft v0.3)</text>
+<text x="32" y="55.5" font-family="Arial" font-size="12" fill="#555555" text-anchor="start" xml:space="preserve">Each block is an X.509 certificate signed by the one before it. Every rotation mints the next head and a recovery twin; the client switches only after the server accepts them.</text>
+<rect x="30" y="90" width="1540" height="520" rx="10" fill="#EEF7EE" stroke="#3A8A3A" stroke-width="2"/>
+<text x="44" y="114.4" font-family="Arial" font-size="15" fill="#3A8A3A" text-anchor="start" font-weight="bold" xml:space="preserve">THE CHAIN   ch_7Q2k9</text>
+<text x="44" y="130.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">Every block is an X.509 certificate in the SPIFFE SVID shape. Each one is bound to its parent twice.</text>
+<rect x="50" y="150" width="270" height="210" fill="#FAFAFA" stroke="#9E9E9E" stroke-width="1.5"/>
+<text x="58" y="171.0" font-family="Arial" font-size="13" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">#1040</text>
+<text x="58" y="186.1" font-family="Arial" font-size="10" fill="#9E9E9E" text-anchor="start" font-style="italic" xml:space="preserve">retired  (public cert kept)</text>
+<text x="58" y="200.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">SAN URI   spiffe://kubecost.io/</text>
+<text x="58" y="214.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">          acme-7f3a/prod-east-01</text>
+<text x="58" y="228.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Serial    random 128-bit</text>
+<text x="58" y="242.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Chain    ch_7Q2k9, seq 1040, head  [ext]</text>
+<text x="58" y="256.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">CA        true (basicConstraints)</text>
+<text x="58" y="270.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Validity  now .. now + 11 min (9 + 2 grace)</text>
+<text x="58" y="284.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#C98A00" text-anchor="start" xml:space="preserve">prev_hash SHA-384(cert #1039)  [ext]</text>
+<text x="58" y="298.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#2F6DB5" text-anchor="start" xml:space="preserve">Issuer    cert #1039</text>
+<text x="58" y="312.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#2F6DB5" text-anchor="start" xml:space="preserve">Signature ML-DSA-65 with sk_1039</text>
+<text x="58" y="326.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Key alg   ML-DSA-65 (FIPS 204)</text>
+<text x="58" y="340.1" font-family="Arial" font-size="10" fill="#9E9E9E" text-anchor="start" font-weight="bold" xml:space="preserve">sk_1040: deleted at switch</text>
+<rect x="430" y="150" width="270" height="210" fill="#FAFAFA" stroke="#9E9E9E" stroke-width="1.5"/>
+<text x="438" y="171.0" font-family="Arial" font-size="13" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">#1041</text>
+<text x="438" y="186.1" font-family="Arial" font-size="10" fill="#9E9E9E" text-anchor="start" font-style="italic" xml:space="preserve">retired  (public cert kept)</text>
+<text x="438" y="200.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">SAN URI   spiffe://kubecost.io/</text>
+<text x="438" y="214.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">          acme-7f3a/prod-east-01</text>
+<text x="438" y="228.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Serial    random 128-bit</text>
+<text x="438" y="242.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Chain    ch_7Q2k9, seq 1041, head  [ext]</text>
+<text x="438" y="256.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">CA        true (basicConstraints)</text>
+<text x="438" y="270.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Validity  now .. now + 11 min (9 + 2 grace)</text>
+<text x="438" y="284.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#C98A00" text-anchor="start" xml:space="preserve">prev_hash SHA-384(cert #1040)  [ext]</text>
+<text x="438" y="298.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#2F6DB5" text-anchor="start" xml:space="preserve">Issuer    cert #1040</text>
+<text x="438" y="312.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#2F6DB5" text-anchor="start" xml:space="preserve">Signature ML-DSA-65 with sk_1040</text>
+<text x="438" y="326.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Key alg   ML-DSA-65 (FIPS 204)</text>
+<text x="438" y="340.1" font-family="Arial" font-size="10" fill="#9E9E9E" text-anchor="start" font-weight="bold" xml:space="preserve">sk_1041: deleted at switch</text>
+<rect x="810" y="150" width="270" height="210" fill="#FFFFFF" stroke="#C98A00" stroke-width="2.5"/>
+<text x="818" y="171.0" font-family="Arial" font-size="13" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">#1042</text>
+<text x="818" y="186.1" font-family="Arial" font-size="10" fill="#C98A00" text-anchor="start" font-style="italic" xml:space="preserve">HEAD  (in use)</text>
+<text x="818" y="200.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">SAN URI   spiffe://kubecost.io/</text>
+<text x="818" y="214.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">          acme-7f3a/prod-east-01</text>
+<text x="818" y="228.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Serial    random 128-bit</text>
+<text x="818" y="242.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Chain    ch_7Q2k9, seq 1042, head  [ext]</text>
+<text x="818" y="256.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">CA        true (basicConstraints)</text>
+<text x="818" y="270.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Validity  now .. now + 11 min (9 + 2 grace)</text>
+<text x="818" y="284.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#C98A00" text-anchor="start" xml:space="preserve">prev_hash SHA-384(cert #1041)  [ext]</text>
+<text x="818" y="298.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#2F6DB5" text-anchor="start" xml:space="preserve">Issuer    cert #1041</text>
+<text x="818" y="312.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#2F6DB5" text-anchor="start" xml:space="preserve">Signature ML-DSA-65 with sk_1041</text>
+<text x="818" y="326.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Key alg   ML-DSA-65 (FIPS 204)</text>
+<text x="818" y="340.1" font-family="Arial" font-size="10" fill="#2E7D32" text-anchor="start" font-weight="bold" xml:space="preserve">sk_1042: in memory only, never on disk</text>
+<rect x="1190" y="150" width="270" height="210" fill="#FFFFFF" stroke="#3A8A3A" stroke-width="1.5" stroke-dasharray="6,4"/>
+<text x="1198" y="171.0" font-family="Arial" font-size="13" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">#1043</text>
+<text x="1198" y="186.1" font-family="Arial" font-size="10" fill="#3A8A3A" text-anchor="start" font-style="italic" xml:space="preserve">NEXT  (minted, not yet accepted)</text>
+<text x="1198" y="200.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">SAN URI   spiffe://kubecost.io/</text>
+<text x="1198" y="214.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">          acme-7f3a/prod-east-01</text>
+<text x="1198" y="228.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Serial    random 128-bit</text>
+<text x="1198" y="242.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Chain    ch_7Q2k9, seq 1043, head  [ext]</text>
+<text x="1198" y="256.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">CA        true (basicConstraints)</text>
+<text x="1198" y="270.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Validity  now .. now + 11 min (9 + 2 grace)</text>
+<text x="1198" y="284.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#C98A00" text-anchor="start" xml:space="preserve">prev_hash SHA-384(cert #1042)  [ext]</text>
+<text x="1198" y="298.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#2F6DB5" text-anchor="start" xml:space="preserve">Issuer    cert #1042</text>
+<text x="1198" y="312.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#2F6DB5" text-anchor="start" xml:space="preserve">Signature ML-DSA-65 with sk_1042</text>
+<text x="1198" y="326.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Key alg   ML-DSA-65 (FIPS 204)</text>
+<text x="1198" y="340.1" font-family="Arial" font-size="10" fill="#3A8A3A" text-anchor="start" font-weight="bold" xml:space="preserve">sk_1043: in memory, unused until server ack</text>
+<polyline points="430,205 320,205" fill="none" stroke="#2F6DB5" stroke-width="2" marker-end="url(#arr)"/>
+<text x="375.0" y="194.6" font-family="Arial" font-size="9" fill="#2F6DB5" text-anchor="middle" xml:space="preserve">signed by</text>
+<polyline points="430,305 320,305" fill="none" stroke="#C98A00" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arr)"/>
+<text x="375.0" y="318.6" font-family="Arial" font-size="9" fill="#C98A00" text-anchor="middle" xml:space="preserve">hash of</text>
+<polyline points="810,205 700,205" fill="none" stroke="#2F6DB5" stroke-width="2" marker-end="url(#arr)"/>
+<text x="755.0" y="194.6" font-family="Arial" font-size="9" fill="#2F6DB5" text-anchor="middle" xml:space="preserve">signed by</text>
+<polyline points="810,305 700,305" fill="none" stroke="#C98A00" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arr)"/>
+<text x="755.0" y="318.6" font-family="Arial" font-size="9" fill="#C98A00" text-anchor="middle" xml:space="preserve">hash of</text>
+<polyline points="1190,205 1080,205" fill="none" stroke="#2F6DB5" stroke-width="2" marker-end="url(#arr)"/>
+<text x="1135.0" y="194.6" font-family="Arial" font-size="9" fill="#2F6DB5" text-anchor="middle" xml:space="preserve">signed by</text>
+<polyline points="1190,305 1080,305" fill="none" stroke="#C98A00" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arr)"/>
+<text x="1135.0" y="318.6" font-family="Arial" font-size="9" fill="#C98A00" text-anchor="middle" xml:space="preserve">hash of</text>
+<rect x="810" y="392" width="270" height="130" fill="#FDF3E7" stroke="#B5651D" stroke-width="2"/>
+<text x="818" y="413.0" font-family="Arial" font-size="13" fill="#B5651D" text-anchor="start" font-weight="bold" xml:space="preserve">#1042R</text>
+<text x="818" y="428.1" font-family="Arial" font-size="10" fill="#B5651D" text-anchor="start" font-style="italic" xml:space="preserve">RECOVERY  (pending on server)</text>
+<text x="818" y="442.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Chain    seq 1042, role recovery  [ext]</text>
+<text x="818" y="456.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Pub key   pk_1042R   CA true   same SAN</text>
+<text x="818" y="470.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#C98A00" text-anchor="start" xml:space="preserve">prev_hash SHA-384(cert #1041)  [ext]</text>
+<text x="818" y="484.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#2F6DB5" text-anchor="start" xml:space="preserve">Issuer    cert #1041, sig with sk_1041</text>
+<text x="818" y="498.1" font-family="Arial" font-size="10" fill="#B5651D" text-anchor="start" font-weight="bold" xml:space="preserve">sk_1042R: on disk 0600, restart only</text>
+<rect x="1190" y="392" width="270" height="130" fill="#FDF3E7" stroke="#B5651D" stroke-width="1.5" stroke-dasharray="6,4"/>
+<text x="1198" y="413.0" font-family="Arial" font-size="13" fill="#B5651D" text-anchor="start" font-weight="bold" xml:space="preserve">#1043R</text>
+<text x="1198" y="428.1" font-family="Arial" font-size="10" fill="#B5651D" text-anchor="start" font-style="italic" xml:space="preserve">RECOVERY  (pending after ack)</text>
+<text x="1198" y="442.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Chain    seq 1043, role recovery  [ext]</text>
+<text x="1198" y="456.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Pub key   pk_1043R   CA true   same SAN</text>
+<text x="1198" y="470.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#C98A00" text-anchor="start" xml:space="preserve">prev_hash SHA-384(cert #1042)  [ext]</text>
+<text x="1198" y="484.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#2F6DB5" text-anchor="start" xml:space="preserve">Issuer    cert #1042, sig with sk_1042</text>
+<text x="1198" y="498.1" font-family="Arial" font-size="10" fill="#B5651D" text-anchor="start" font-weight="bold" xml:space="preserve">sk_1043R: on disk before EXTEND is sent</text>
+<polyline points="850,392 850,374 660,374 660,360" fill="none" stroke="#2F6DB5" stroke-width="2" marker-end="url(#arr)"/>
+<polyline points="870,392 870,382 680,382 680,360" fill="none" stroke="#C98A00" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arr)"/>
+<polyline points="1230,392 1230,374 1040,374 1040,360" fill="none" stroke="#2F6DB5" stroke-width="2" marker-end="url(#arr)"/>
+<polyline points="1250,392 1250,382 1060,382 1060,360" fill="none" stroke="#C98A00" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arr)"/>
+<text x="52" y="405.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">Two children per rotation</text>
+<text x="52" y="420.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">Solid arrow: the child is signed with the parent&#x27;s private key (the parent is its Issuer).</text>
+<text x="52" y="435.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">Dashed arrow: the child&#x27;s prev_hash extension is SHA-384 of the parent certificate. Both must verify.</text>
+<text x="52" y="450.8" font-family="Arial" font-size="11" fill="#B5651D" text-anchor="start" xml:space="preserve">Each head has a RECOVERY twin: a second child of the same parent with the same two bindings,</text>
+<text x="52" y="465.8" font-family="Arial" font-size="11" fill="#B5651D" text-anchor="start" xml:space="preserve">registered in the same EXTEND. The head key lives in memory only. The twin&#x27;s key is the one thing on</text>
+<text x="52" y="480.8" font-family="Arial" font-size="11" fill="#B5651D" text-anchor="start" xml:space="preserve">disk, used only to resume after a restart. Once #1043 is accepted the twin #1042R is void.</text>
+<text x="52" y="495.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">All algorithms are quantum safe: ML-DSA-65 (FIPS 204) signatures, SHA-384 hashes, TLS 1.3 with X25519MLKEM768.</text>
+<text x="52" y="510.8" font-family="Arial" font-size="11" fill="#C62828" text-anchor="start" xml:space="preserve">Retired or void certs are kept for the staleness timeout or longer. A retired or void cert presented, or any third</text>
+<text x="52" y="525.8" font-family="Arial" font-size="11" fill="#C62828" text-anchor="start" xml:space="preserve">child of one parent, is a FORK: halt and alert.</text>
+<rect x="30" y="630" width="440" height="590" rx="10" fill="#EAF2FB" stroke="#2F6DB5" stroke-width="2"/>
+<text x="44" y="654.4" font-family="Arial" font-size="15" fill="#2F6DB5" text-anchor="start" font-weight="bold" xml:space="preserve">CLIENT: what it holds and does</text>
+<text x="44" y="670.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">Metrics agent + chainauth library, one process per identity</text>
+<rect x="46" y="682" width="408" height="134" fill="#FFFFFF" stroke="#2F6DB5" stroke-width="1.5"/>
+<text x="56" y="705.0" font-family="Arial" font-size="13" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">Holds</text>
+<text x="56" y="720.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">- Head cert #1042 + sk_1042: memory only, never written to disk</text>
+<text x="56" y="735.8" font-family="Arial" font-size="11" fill="#B5651D" text-anchor="start" xml:space="preserve">- Recovery cert #1042R + sk_1042R: on disk, 0600, pending</text>
+<text x="56" y="750.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">- Retired certs #1038..#1041: public only, for audit</text>
+<text x="56" y="765.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">- Chain metadata: id, SPIFFE ID, verifier URL, head_seq</text>
+<text x="56" y="780.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">- No other private keys. Nothing issued by the server.</text>
+<rect x="46" y="828" width="408" height="136" fill="#FFFFFF" stroke="#2F6DB5" stroke-width="1.5"/>
+<text x="56" y="851.0" font-family="Arial" font-size="13" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">Every ordinary request</text>
+<text x="56" y="866.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">1. TLS 1.3 mTLS handshake with cert #1042 proves it holds sk_1042</text>
+<text x="56" y="881.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">2. Header signed with sk_1042, so a logged request cannot be</text>
+<text x="56" y="896.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">   replayed and a TLS-terminating proxy cannot forge one:</text>
+<text x="56" y="911.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Chain-Sig: MLDSA65(sk_1042, method||path||SHA-384(body)</text>
+<text x="56" y="925.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">                    ||host||time||nonce)</text>
+<text x="56" y="939.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">Server: cert is the stored head, sig ok, time fresh, nonce new</text>
+<rect x="46" y="976" width="408" height="96" fill="#FFFFFF" stroke="#2F6DB5" stroke-width="1.5"/>
+<text x="56" y="999.0" font-family="Arial" font-size="13" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">Every 9 minutes, not per request</text>
+<text x="56" y="1014.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">The client mints the next head and its recovery twin and asks</text>
+<text x="56" y="1029.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">the server to accept both (steps 1-4, right).</text>
+<text x="56" y="1044.8" font-family="Arial" font-size="11" fill="#C98A00" text-anchor="start" font-weight="bold" xml:space="preserve">Until the server says yes, cert #1042 stays in use.</text>
+<rect x="46" y="1084" width="408" height="128" fill="#FFFFFF" stroke="#B5651D" stroke-width="1.5"/>
+<text x="56" y="1107.0" font-family="Arial" font-size="13" fill="#B5651D" text-anchor="start" font-weight="bold" xml:space="preserve">After a restart  (sk_1042 is gone with the process)</text>
+<text x="56" y="1122.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">1. Load recovery cert #1042R + sk_1042R from disk.</text>
+<text x="56" y="1137.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">2. ACTIVATE over mTLS with #1042R (payload, far right).</text>
+<text x="56" y="1152.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">3. On 200, #1042R is the head. Rotate at once (steps 1-4), so</text>
+<text x="56" y="1167.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">   the disk key is live for seconds, not minutes.</text>
+<text x="56" y="1182.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">The previous twin is kept until the EXTEND ack, so a crash</text>
+<text x="56" y="1196.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">mid-EXTEND still leaves one twin the server knows.</text>
+<polyline points="810,345 782,345 782,622 450,622 450,682" fill="none" stroke="#C98A00" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arr)"/>
+<polyline points="810,500 796,500 796,616 458,616 458,682" fill="none" stroke="#B5651D" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arr)"/>
+<rect x="490" y="630" width="540" height="590" rx="10" fill="#F3EEFA" stroke="#6B4FA0" stroke-width="2"/>
+<text x="504" y="654.4" font-family="Arial" font-size="15" fill="#6B4FA0" text-anchor="start" font-weight="bold" xml:space="preserve">EXTENDING THE CHAIN (client side)</text>
+<text x="504" y="670.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">Mint the next head and its twin, prove ownership of the head, hold requests until the ack, then switch</text>
+<rect x="506" y="682" width="508" height="90" fill="#FFFFFF" stroke="#6B4FA0" stroke-width="1.5"/>
+<text x="514" y="715.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">1. Generate two ML-DSA-65 key pairs</text>
+<text x="514" y="730.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">(pk_1043, sk_1043) for the next head, kept in memory. (pk_1043R, sk_1043R) for its</text>
+<text x="514" y="745.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">recovery twin. Nothing is sent yet.</text>
+<rect x="506" y="786" width="508" height="90" fill="#FFFFFF" stroke="#6B4FA0" stroke-width="1.5"/>
+<text x="514" y="812.0" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">2. Mint #1043 and #1043R, both children of #1042</text>
+<text x="514" y="827.3" font-family="Arial" font-size="11" fill="#C98A00" text-anchor="start" xml:space="preserve">Same SPIFFE ID, CA = true, validity 11 min. prev_hash = SHA-384(cert #1042).</text>
+<text x="514" y="842.3" font-family="Arial" font-size="11" fill="#2F6DB5" text-anchor="start" xml:space="preserve">Issuer = cert #1042; both signed with ML-DSA-65 under sk_1042.</text>
+<text x="514" y="857.3" font-family="Arial" font-size="11" fill="#B5651D" text-anchor="start" xml:space="preserve">Write cert #1043R + sk_1043R to disk now, next to the current twin.</text>
+<polyline points="760,772 760,786" fill="none" stroke="#6B4FA0" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="506" y="890" width="508" height="90" fill="#FFFFFF" stroke="#6B4FA0" stroke-width="1.5"/>
+<text x="514" y="916.0" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">3. Send EXTEND over mTLS using the current head #1042</text>
+<text x="514" y="931.3" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">Payload on the right: both new certs, the head hash and a proof signed with sk_1042.</text>
+<text x="514" y="946.3" font-family="Arial" font-size="11" fill="#C98A00" text-anchor="start" xml:space="preserve">Hold new requests from send until the ack (normally well under a second); retry the same</text>
+<text x="514" y="961.3" font-family="Arial" font-size="11" fill="#C98A00" text-anchor="start" xml:space="preserve">payload on no reply. The ack retires #1042, so a request still in flight on it would read as H2.</text>
+<polyline points="760,876 760,890" fill="none" stroke="#6B4FA0" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="506" y="994" width="508" height="90" fill="#FFFFFF" stroke="#6B4FA0" stroke-width="1.5"/>
+<text x="514" y="1027.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">4. On 200 {head_seq: 1043}: switch atomically</text>
+<text x="514" y="1042.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">Load cert #1043 + sk_1043 into the HTTP client; drop sk_1042 from memory; delete</text>
+<text x="514" y="1057.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">sk_1042R from disk (void now); keep certs #1042, #1042R as retired. Repeat on the next tick.</text>
+<polyline points="760,980 760,994" fill="none" stroke="#6B4FA0" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="506" y="1108" width="508" height="98" fill="#FFFFFF" stroke="#C62828" stroke-width="1.5"/>
+<text x="512" y="1138.0" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">Retry vs theft</text>
+<text x="512" y="1153.3" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">The same pair (#1043, #1043R) twice is a retry; the server answers 200 again.</text>
+<text x="512" y="1168.3" font-family="Arial" font-size="11" fill="#C62828" text-anchor="start" font-weight="bold" xml:space="preserve">Any other child of #1042, or a retired or void cert on the wire, is a FORK: halt and alert.</text>
+<text x="512" y="1183.3" font-family="Arial" font-size="11" fill="#B5651D" text-anchor="start" xml:space="preserve">A stolen sk_1042R can only ACTIVATE, which is logged as a resume; the live head then collides.</text>
+<polyline points="454,1024 480,1024 480,727 506,727" fill="none" stroke="#2F6DB5" stroke-width="2" marker-end="url(#arr)"/>
+<polyline points="1014,935 1050,935" fill="none" stroke="#333333" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="1050" y="630" width="520" height="590" rx="10" fill="#F6F6F6" stroke="#666666" stroke-width="2"/>
+<text x="1064" y="654.4" font-family="Arial" font-size="15" fill="#666666" text-anchor="start" font-weight="bold" xml:space="preserve">WHAT THE CHAINAUTH SERVICE RECEIVES</text>
+<text x="1064" y="670.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">Two calls to the ledger service, authenticated like any request</text>
+<text x="1064" y="686.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve"></text>
+<text x="1064" y="701.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">POST /chainauth/v1/extend         (every 9 minutes)</text>
+<text x="1064" y="715.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">TLS 1.3, X25519MLKEM768; client cert #1042 (head)</text>
+<text x="1064" y="729.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Chain-Sig: header signed with sk_1042</text>
+<text x="1064" y="743.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">{ &quot;chain_id&quot;: &quot;ch_7Q2k9&quot;, &quot;head_seq&quot;: 1042,</text>
+<text x="1064" y="757.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">  &quot;head_hash&quot;:     SHA-384(cert #1042),</text>
+<text x="1064" y="771.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">  &quot;next_cert&quot;:     &lt;PEM of cert #1043&gt;,</text>
+<text x="1064" y="785.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#B5651D" text-anchor="start" xml:space="preserve">  &quot;recovery_cert&quot;: &lt;PEM of cert #1043R&gt;,</text>
+<text x="1064" y="799.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">  &quot;proof&quot;: MLDSA65(sk_1042, head_hash||nonce||time) }</text>
+<text x="1064" y="814.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">Server checks, in order</text>
+<text x="1064" y="829.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">- TLS cert is the stored head; head_hash matches it; proof verifies with pk_1042</text>
+<text x="1064" y="844.8" font-family="Arial" font-size="11" fill="#2F6DB5" text-anchor="start" xml:space="preserve">- Both certs: Issuer signature verifies with pk_1042, prev_hash == head_hash,</text>
+<text x="1064" y="859.8" font-family="Arial" font-size="11" fill="#C98A00" text-anchor="start" xml:space="preserve">  CA = true, same SPIFFE ID, Chain ext seq == head_seq + 1, roles head and recovery</text>
+<text x="1064" y="874.8" font-family="Arial" font-size="11" fill="#C62828" text-anchor="start" xml:space="preserve">- No other child of #1042 is recorded (else FORK)</text>
+<text x="1064" y="889.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">Then: #1043 head, #1043R pending, #1042 retired, #1042R void; reply 200 {head_seq: 1043}.</text>
+<text x="1064" y="905.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve"></text>
+<text x="1064" y="920.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#B5651D" text-anchor="start" font-weight="bold" xml:space="preserve">POST /chainauth/v1/activate       (after a restart)</text>
+<text x="1064" y="934.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">TLS 1.3; client cert #1042R (recovery twin)</text>
+<text x="1064" y="948.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Chain-Sig: header signed with sk_1042R</text>
+<text x="1064" y="962.1" font-family="Menlo, 'Courier New', monospace" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">{ &quot;chain_id&quot;: &quot;ch_7Q2k9&quot;, &quot;recovery_seq&quot;: 1042 }</text>
+<text x="1064" y="977.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">Server checks</text>
+<text x="1064" y="992.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">- TLS cert is a pending recovery for this chain and is the twin of the current head</text>
+<text x="1064" y="1007.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">- Signature verifies with pk_1042R; time fresh; nonce new</text>
+<text x="1064" y="1022.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">Then: #1042R head, #1042 retired; log CHAIN RESUMED (alertable); reply 200.</text>
+<text x="1064" y="1037.8" font-family="Arial" font-size="11" fill="#C62828" text-anchor="start" xml:space="preserve">A later request with #1042, or a void twin, is a FORK. The resumed client rotates at once.</text>
+<text x="1064" y="1052.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">Postgres holds certificates and hashes only: no private keys.</text>
+</svg>

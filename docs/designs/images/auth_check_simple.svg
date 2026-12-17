@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1410" height="690" viewBox="0 0 1410 690">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="32" y="37.3" font-family="Arial" font-size="18" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">AuthChain: how a credential is checked   (simplified)</text>
+<text x="32" y="55.5" font-family="Arial" font-size="12" fill="#555555" text-anchor="start" xml:space="preserve">The client proves it holds the newest certificate in its chain; the server checks that against Postgres</text>
+<rect x="30" y="90" width="340" height="580" rx="10" fill="#EAF2FB" stroke="#2F6DB5" stroke-width="2"/>
+<text x="44" y="114.4" font-family="Arial" font-size="15" fill="#2F6DB5" text-anchor="start" font-weight="bold" xml:space="preserve">CLIENT</text>
+<text x="44" y="131.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve">Metrics agent, one process per identity</text>
+<text x="44" y="146.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">Your application with the chainauth library</text>
+<rect x="46" y="172" width="308" height="192" fill="#FFFFFF" stroke="#2F6DB5" stroke-width="1.5"/>
+<text x="58" y="216.2" font-family="Arial" font-size="14" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">Stored on the client</text>
+<text x="58" y="233.0" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve"></text>
+<text x="58" y="249.0" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve">- Chain identity: tenant and agent</text>
+<text x="58" y="265.0" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve">- Identity tier</text>
+<text x="58" y="281.0" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve">- The human who issued it</text>
+<text x="58" y="297.0" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve">- Which server to talk to</text>
+<text x="58" y="313.0" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">- The newest certificate; its key stays in memory</text>
+<text x="58" y="329.0" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">- A spare certificate for restarts; its key on disk</text>
+<text x="48" y="429.2" font-family="Arial" font-size="14" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">Nothing else to install</text>
+<rect x="46" y="446" width="308" height="60" fill="#FFFFFF" stroke="#2F6DB5" stroke-width="1.5"/>
+<text x="58" y="472.5" font-family="Arial" font-size="13" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">No agent</text>
+<text x="58" y="488.3" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">nothing running in the background</text>
+<rect x="46" y="516" width="308" height="60" fill="#FFFFFF" stroke="#2F6DB5" stroke-width="1.5"/>
+<text x="58" y="542.5" font-family="Arial" font-size="13" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">No proxy</text>
+<text x="58" y="558.3" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">requests go straight to your service</text>
+<rect x="46" y="586" width="308" height="60" fill="#FFFFFF" stroke="#2F6DB5" stroke-width="1.5"/>
+<text x="58" y="612.5" font-family="Arial" font-size="13" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">One key in memory, one spare on disk</text>
+<text x="58" y="628.3" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">both replaced every 9 minutes; the spare is for restarts</text>
+<rect x="400" y="90" width="520" height="290" rx="10" fill="#EEF7EE" stroke="#3A8A3A" stroke-width="2"/>
+<text x="414" y="114.4" font-family="Arial" font-size="15" fill="#3A8A3A" text-anchor="start" font-weight="bold" xml:space="preserve">THE CHAIN</text>
+<text x="414" y="130.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">tenant  &gt;  agent</text>
+<rect x="418" y="150" width="130" height="60" fill="#FFFFFF" stroke="#3A8A3A" stroke-width="1.5"/>
+<text x="426" y="176.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">#0  genesis</text>
+<text x="426" y="191.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">created at bootstrap</text>
+<polyline points="548,180 570,180" fill="none" stroke="#3A8A3A" stroke-width="2"/>
+<text x="596.0" y="184.8" font-family="Arial" font-size="16" fill="#222222" text-anchor="middle" font-weight="bold" xml:space="preserve">. . .</text>
+<rect x="632" y="150" width="62" height="60" fill="#FAFAFA" stroke="#9E9E9E" stroke-width="1.5"/>
+<text x="663.0" y="177.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="middle" font-weight="bold" xml:space="preserve">#1039</text>
+<text x="663.0" y="190.6" font-family="Arial" font-size="9" fill="#9E9E9E" text-anchor="middle" xml:space="preserve">retired</text>
+<rect x="702" y="150" width="62" height="60" fill="#FAFAFA" stroke="#9E9E9E" stroke-width="1.5"/>
+<text x="733.0" y="177.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="middle" font-weight="bold" xml:space="preserve">#1040</text>
+<text x="733.0" y="190.6" font-family="Arial" font-size="9" fill="#9E9E9E" text-anchor="middle" xml:space="preserve">retired</text>
+<rect x="772" y="150" width="62" height="60" fill="#FAFAFA" stroke="#9E9E9E" stroke-width="1.5"/>
+<text x="803.0" y="177.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="middle" font-weight="bold" xml:space="preserve">#1041</text>
+<text x="803.0" y="190.6" font-family="Arial" font-size="9" fill="#9E9E9E" text-anchor="middle" xml:space="preserve">retired</text>
+<rect x="842" y="150" width="62" height="60" fill="#FFFFFF" stroke="#C98A00" stroke-width="2.5"/>
+<text x="873.0" y="177.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="middle" font-weight="bold" xml:space="preserve">#1042</text>
+<text x="873.0" y="190.6" font-family="Arial" font-size="9" fill="#C98A00" text-anchor="middle" font-weight="bold" xml:space="preserve">HEAD</text>
+<polyline points="632,180 622,180" fill="none" stroke="#3A8A3A" stroke-width="2" marker-end="url(#arr)"/>
+<polyline points="702,180 694,180" fill="none" stroke="#3A8A3A" stroke-width="2" marker-end="url(#arr)"/>
+<polyline points="772,180 764,180" fill="none" stroke="#3A8A3A" stroke-width="2" marker-end="url(#arr)"/>
+<polyline points="842,180 834,180" fill="none" stroke="#3A8A3A" stroke-width="2" marker-end="url(#arr)"/>
+<text x="416" y="239.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">Each block is a certificate.</text>
+<text x="416" y="254.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">- It is signed by the certificate before it and carries that certificate&#x27;s</text>
+<text x="416" y="269.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">  fingerprint, so the chain cannot be rewritten.</text>
+<text x="416" y="284.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">- Every 9 minutes the client makes the next certificate plus a spare and asks</text>
+<text x="416" y="299.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">  the server to record both. It switches only once the server says yes.</text>
+<text x="416" y="314.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">- The newest certificate&#x27;s key stays in memory. The spare&#x27;s key is the only</text>
+<text x="416" y="329.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">  key on disk, so a restart resumes the same chain instead of starting a new one.</text>
+<text x="416" y="344.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">- The server keeps every certificate, including retired ones, as public information.</text>
+<text x="416" y="359.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">- Every algorithm is quantum safe (NIST post-quantum standards).</text>
+<polyline points="354,250 380,250 380,82 873,82 873,150" fill="none" stroke="#C98A00" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arr)"/>
+<rect x="400" y="410" width="520" height="260" rx="10" fill="#F6F6F6" stroke="#666666" stroke-width="2"/>
+<text x="414" y="435.0" font-family="Arial" font-size="13" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">REQUEST + CREDENTIAL</text>
+<text x="414" y="450.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">An ordinary application programming interface call over mutual TLS.</text>
+<text x="414" y="465.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">The library presents the certificate and signs each request.</text>
+<rect x="416" y="480" width="156" height="76" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="494.0" y="507.0" font-family="Arial" font-size="13" fill="#222222" text-anchor="middle" font-weight="bold" xml:space="preserve">Certificate</text>
+<text x="494.0" y="522.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="middle" xml:space="preserve">#1042, the newest,</text>
+<text x="494.0" y="537.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="middle" xml:space="preserve">sent in the handshake</text>
+<rect x="582" y="480" width="156" height="76" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="660.0" y="507.0" font-family="Arial" font-size="13" fill="#222222" text-anchor="middle" font-weight="bold" xml:space="preserve">Signature</text>
+<text x="660.0" y="522.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="middle" xml:space="preserve">over this request,</text>
+<text x="660.0" y="537.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="middle" xml:space="preserve">by its private key</text>
+<rect x="748" y="480" width="156" height="76" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="826.0" y="507.0" font-family="Arial" font-size="13" fill="#222222" text-anchor="middle" font-weight="bold" xml:space="preserve">Freshness</text>
+<text x="826.0" y="522.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="middle" xml:space="preserve">a time and a</text>
+<text x="826.0" y="537.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="middle" xml:space="preserve">one-time value</text>
+<text x="418" y="579.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve">- The private key never leaves the client. Nothing secret is sent.</text>
+<text x="418" y="595.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve">- The signature only works for this request; a copy cannot be replayed.</text>
+<text x="418" y="611.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve">- One line to add to an application; no extra service.</text>
+<polyline points="354,340 385,340 385,560 400,560" fill="none" stroke="#2F6DB5" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="960" y="90" width="420" height="362" rx="10" fill="#F3EEFA" stroke="#6B4FA0" stroke-width="2"/>
+<text x="974" y="114.4" font-family="Arial" font-size="15" fill="#6B4FA0" text-anchor="start" font-weight="bold" xml:space="preserve">CHAINAUTH SERVICE</text>
+<text x="974" y="130.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">One service owns the ledger; your service asks it on every call</text>
+<text x="974" y="146.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve"></text>
+<text x="974" y="162.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve">1. Take the certificate from the handshake</text>
+<text x="974" y="178.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve">2. Look it up in Postgres</text>
+<text x="974" y="194.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve">3. Check the chain is approved and not halted</text>
+<text x="974" y="210.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve">4. Check the signature, the time and the one-time value</text>
+<rect x="974" y="238" width="392" height="58" fill="#E3F4E3" stroke="#2E7D32" stroke-width="1.5"/>
+<text x="982" y="263.0" font-family="Arial" font-size="12" fill="#2E7D32" text-anchor="start" font-weight="bold" xml:space="preserve">Newest certificate, signature good: ALLOW</text>
+<text x="982" y="278.3" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">The app sees tenant, agent, tier and issuing human.</text>
+<rect x="974" y="304" width="392" height="72" fill="#FDE7E7" stroke="#C62828" stroke-width="1.5"/>
+<text x="982" y="328.5" font-family="Arial" font-size="12" fill="#C62828" text-anchor="start" font-weight="bold" xml:space="preserve">Retired certificate or replayed request: FORK SUSPECTED</text>
+<text x="982" y="343.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">A copied certificate or a captured request was reused.</text>
+<text x="982" y="358.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">Halt the chain and alert the team.</text>
+<rect x="974" y="384" width="392" height="58" fill="#EEEEEE" stroke="#757575" stroke-width="1.5"/>
+<text x="982" y="409.0" font-family="Arial" font-size="12" fill="#757575" text-anchor="start" font-weight="bold" xml:space="preserve">Unknown certificate or bad signature: REJECT</text>
+<text x="982" y="424.3" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">Count failures per chain and rate-limit.</text>
+<polyline points="920,445 960,445" fill="none" stroke="#333333" stroke-width="2.5" marker-end="url(#arr)"/>
+<path d="M960,500 L960,652 A210.0,18 0 0 0 1380,652 L1380,500 A210.0,18 0 0 0 960,500 Z" fill="#FFF2CC" stroke="#946200" stroke-width="2"/>
+<ellipse cx="1170.0" cy="500" rx="210.0" ry="18" fill="#FFF2CC" stroke="#946200" stroke-width="2"/>
+<text x="974" y="535.7" font-family="Arial" font-size="14" fill="#946200" text-anchor="start" font-weight="bold" xml:space="preserve">PostgreSQL</text>
+<text x="974" y="551.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">System of record for all chain state</text>
+<text x="974" y="567.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve">- Chains: tenant, agent, tier, issuing human, approval, status</text>
+<text x="974" y="583.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve">- Every certificate for each chain, newest and retired</text>
+<text x="974" y="599.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" xml:space="preserve">- Public information only; no private keys</text>
+<text x="974" y="614.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">Disaster recovery: synchronous replication, so a failover</text>
+<text x="974" y="629.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">loses nothing. After a restore, chains changed after the</text>
+<text x="974" y="644.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">restore point are halted and enroll again.</text>
+<polyline points="1170,452 1170,482" fill="none" stroke="#946200" stroke-width="2" marker-end="url(#arr)" marker-start="url(#arr)"/>
+<text x="1182" y="468.1" font-family="Arial" font-size="10" fill="#946200" text-anchor="start" font-style="italic" xml:space="preserve">one lookup</text>
+</svg>
