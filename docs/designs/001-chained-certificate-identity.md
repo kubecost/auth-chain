@@ -10,16 +10,14 @@ Long-running, non-human agents (metrics collectors, exporters, cost agents) auth
 
 Token exchange (short-lived tokens refreshed from a long-lived one) moves the problem rather than solving it: the refresh credential is now the long-lived secret, and a stolen refresh token still produces valid short-lived tokens that look exactly like the owner's.
 
-AuthChain takes a different approach. An agent's identity is a **chain**: an ordered chain of X.509 certificates in which each certificate (a **block**) is signed by the private key of the one before it and carries a hash of it. The agent mints the next block itself, with a fresh key pair that never leaves its process, every nine minutes. The verifier keeps the current head, the pending recovery twin and every block retired within a retention window. Because each block is bound to its parent twice and the verifier holds the recent history, a copied credential cannot be used silently: the moment two parties try to extend the same parent, or a retired block reappears on the wire, the protocol itself proves a copy exists and the chain halts.
+AuthChain makes the agent's identity a **chain** of X.509 certificates (**blocks**), each signed by the one before it and carrying its hash, minted by the agent itself with a key that never leaves its process. A copied credential cannot be used silently: the moment two parties try to extend the same parent, or a retired block reappears on the wire, the protocol itself proves a copy exists and the chain halts. Other continuously rotating machine credentials in the industry are random bearer values the server mints and delivers, proven per request over a sliding window of recent values; why that shape was not taken is under [Alternatives Considered](#a-credential-over-a-sliding-window-of-recent-blocks). AuthChain has no prior art. This document records the design as it stands after its reviews.
 
-Other approaches in the industry to continuously rotating machine credentials share a common shape: a block or token is a random bearer value with no cryptographic link to its neighbors, the server mints and delivers each new value, and the per-request proof is a hash over a sliding window of recent values. The window, the server-delivered secrets and the bearer semantics are all compensations for the absence of asymmetric cryptography, and each carries a failure of its own: the server must retain enough history to recognize an old proof or a stolen copy gets a plain reject instead of an alarm, a lost reply during an advance makes an honest retry look like theft, and every delivery message is a secret on the wire. AuthChain is a new concept with no prior art: the agent mints its own blocks as X.509 certificates with keys that never leave the process, each block is bound to its parent by both a hash and the parent's signature, and the credential binds the head only. Nothing secret ever crosses the wire and the ledger holds the proof of history, so the window and its failure modes do not arise. This document records the design as it stands after its reviews.
-
-The goal behind all of this is zero trust authentication for every agent: no implicit trust from holding a token, every connection verified on its own, the breach of any one component assumed. The [Zero Trust Alignment](#zero-trust-alignment) section maps the design onto IBM's definition of zero trust and shows where each of its three principles is enforced.
+The goal is zero trust authentication for every agent: no implicit trust from holding a token, every connection verified on its own, the breach of any one component assumed. The [Zero Trust Alignment](#zero-trust-alignment) section maps the design onto IBM's definition.
 
 Three constraints shaped the result:
 
 - **Not another token-exchange protocol.** Private keys on the client are allowed, but only one is ever live, it is generated in the process, and it is replaced every rotation.
-- **Every algorithm is quantum safe.** ML-DSA-65 signatures, SHA-384 hashes, a hybrid ML-KEM key exchange, and ML-DSA client authentication in TLS 1.3. All of it is in the Go 1.27 standard library.
+- **Every algorithm is quantum safe**, and every one is in the Go 1.27 standard library ([Algorithms](#algorithms)).
 - **Nothing to install besides the agent.** No sidecar, no proxy, no mesh. The agent library and a thin middleware in each API are the whole footprint on the client and API side.
 
 ## Requirements
@@ -40,7 +38,7 @@ Three constraints shaped the result:
 - **General-purpose authentication.** AuthChain is for long-running agents that are always up and have exactly one replica per identity. Shared credentials across replicas, read-only filesystems, serverless functions and CI jobs are out of scope and documented as such rather than designed around.
 - **Human sign-in.** Humans appear only as the issuers and approvers of chains. How a human signs in to an identity provider is the identity provider's business; AuthChain consumes the resulting assertion once, at genesis.
 - **Authorization.** The verifier returns who the caller is (tenant, agent, tier, issuer). What they may do is the API's decision.
-- **Private CA tooling and root rotation.** The verifier's own TLS certificate comes from a private ML-DSA CA whose root is pinned in the agent library. Building that CA and rotating its root inside shipped agents is a follow-up design.
+- **Private CA tooling and root rotation.** The verifier's own TLS certificate comes from a private ML-DSA CA whose root is pinned in the agent library. Building that CA and rotating its root inside shipped agents is a follow-up design, with root rollover carried in `EXTEND` replies as the leading candidate.
 - **Approval queue and admin console UX.** This document fixes the protocol's inputs to those surfaces (which tiers wait for approval, what the finding on a halt contains); the surfaces themselves are separate design work.
 - **Prescribing alert routing.** The intrusion signals and chain statuses are defined here. What notifies whom is tenant configuration.
 
@@ -70,7 +68,7 @@ As an **API developer**, I want to link a middleware that does an mTLS handshake
 
 Build AuthChain as a **chain of X.509 v3 certificates in the SPIFFE SVID shape**, minted by the agent, verified against a ledger that holds the current generation and retains retired blocks for a bounded window.
 
-- Each block is signed by its parent's ML-DSA-65 private key (the parent is its Issuer) and carries SHA-384 of the parent's DER in a critical **Previous Block** extension. Two bindings to the parent.
+- Each block is signed by its parent's ML-DSA-65 private key (the parent is its Issuer) and carries SHA-384 of the parent's DER in a critical **Previous Block** extension. Two bindings to the parent: the hash fixes the block's position by content, the signature makes each step an ordinary X.509 chain step and proves possession of the parent key at minting. Together they let the server verify a child with one stored row and no CA bundle.
 - The per-request credential binds the **head** block only: a TLS 1.3 mTLS handshake with the head certificate, plus a `Chain-Sig` header signed with the head key over method, path, body hash, host, time and nonce. The ledger's event log, not the credential, is the record of history.
 - Every nine minutes the agent mints two children of the head in one `EXTEND` call: the **next head**, whose key lives in memory only, and a **recovery twin**, whose key is the one thing written to disk. The twin's only legal move is `ACTIVATE` after a restart.
 - A separate **chainauth** service owns the ledger (Postgres, public material only) and serves genesis, `EXTEND`, `ACTIVATE` and verification. Every API that accepts agents links a **thin middleware** that terminates mTLS and calls the service.
@@ -105,43 +103,29 @@ In priority order; when two conflict, the higher one wins.
 | Ledger | The chainauth service's Postgres: each chain's record, its current head and pending twin, every block retired or voided within the retention window, and the event log of every genesis, `EXTEND` and `ACTIVATE` |
 | Tier | How the chain was bootstrapped: single sign-on, workload identity or enrollment token |
 
+The example identity throughout is `spiffe://kubecost.io/acme-7f3a/prod-east-01`, chain `ch_7Q2k9`, head #1042.
+
 ### Anatomy of a block
 
-Every block is one X.509 v3 certificate. Three kinds exist: the **head** (the ordinary case), the **genesis** block and the **recovery twin**. The diagrams below are generated from one script so the three never drift. Each groups the fields on the left and shows the same certificate as `openssl x509 -text -noout -certopt ext_parse` prints it on the right, color-matched. Green italic lines are what the server checks.
+Every block is one X.509 v3 certificate. Three kinds exist: the **head** (the ordinary case), the **genesis** block and the **recovery twin**. The [table below](#the-three-kinds-side-by-side) is the field-by-field specification of all three and of what the server checks on each; the diagrams are generated from one script so they never drift from it. Each diagram groups the fields on the left and shows the same certificate as `openssl x509 -text -noout -certopt ext_parse` prints it on the right, color-matched. Green italic lines are what the server checks.
 
-The three AuthChain extensions live under an interim arc, `2.25.482060519`, a random 31-bit component under the 2.25 root. The permanent home is a sub-arc under a registered private enterprise number; the request is a follow-up and the arc is one constant in the library. Children: `.1` Chain, `.2` Previous Block and `.3` Origin.
+The three AuthChain extensions live under an interim arc, `2.25.482060519`: `.1` Chain, `.2` Previous Block, `.3` Origin. The arc is a random 31-bit component under the 2.25 root because Go's `crypto/x509` rejects any extension OID component of 2^31 or more, so a UUID-derived arc cannot be used. The permanent home is a sub-arc under a registered private enterprise number; the request is a follow-up, the arc is one constant in the library, and the move is one rotation with the verifier accepting both arcs for 72 hours.
 
 #### The head
 
 ![Head block #1042 of chain ch_7Q2k9](images/cert_anatomy.svg)
 
-Head #1042 of chain `ch_7Q2k9`.
-
-- **Standard fields.** A random 128-bit serial for uniqueness only; the parent as Issuer; eleven minutes of validity (nine of rotation plus two of grace); an ML-DSA-65 public key whose private half lives in memory and dies with the process. The Subject is `O = <tenant id>, CN = <agent id> #<seq>`, with an `R` suffix on the twin; it is for humans and `openssl` output only. The identity the verifier checks is the SAN.
-- **Standard extensions.** The SPIFFE ID in the Subject Alternative Name, identical on every block of the chain. `CA:TRUE` and `keyCertSign` so the block can sign the next one. Extended Key Usage carries both client and server authentication, as the SPIFFE specification asks. Each block has its own Subject Key Identifier; the Authority Key Identifier is the parent's.
-- **Chain** extension: `chain_id`, `seq` and `role` (head or recovery). The sequence is never the serial.
-- **Previous Block** extension: SHA-384 of the parent certificate's DER, critical. The hash link.
-- **Origin** extension: `bootstrap` (sso, workload or token), `token_fp`, `issued_by`, `approved_by`, `approved_at`. Written by chainauth at genesis, approval fields filled on the first block minted after approval, then copied forward unchanged and checked byte for byte, so any block names the accountable human without a lookup. A changed SAN or Origin on an `EXTEND` child halts the chain (H6). The token fingerprint, the first sixteen bytes of SHA-384 of the bootstrap credential, lets one query find and halt every chain a leaked token minted.
-- **Signature.** The parent's, so this is an ordinary X.509 chain step and the second binding to the parent.
-- **Validity bounds ordinary requests only.** `EXTEND` and `ACTIVATE` accept an expired block until the chain is stale, so a laptop that slept resumes its own chain on wake. A head and its twin are minted together and share both dates.
-- **Lifecycle.** Minted with its twin in the ninth minute of the previous head and sent in one `EXTEND`; it is the head once the acknowledgement arrives. It is `retired` when the next head is accepted, or when its twin is activated after a restart; the key is zeroed at rotation. A retired head on the wire is H2. Kept in Postgres for the 72-hour staleness window. Block #0 follows the same rule.
+Head #1042 of chain `ch_7Q2k9`. Its key lives in memory and dies with the process; it is the block that signs requests.
 
 #### Genesis
 
 ![Genesis block #0](images/cert_genesis.svg)
 
-Block #0, the start of the chain. It differs from a head in four places.
-
-- **Self-signed.** Issuer equals Subject and the Authority Key Identifier is its own Subject Key Identifier. There is no parent key yet; trust comes from Origin and the approval queue, not from this signature.
-- **No Previous Block.** The chain starts here. This certificate's hash is block #1's Previous Block. The server requires the extension to be absent on sequence 0 and present everywhere else.
-- **Origin without approval.** Bootstrap method, token fingerprint and issuer are set at genesis; `approved_by` and `approved_at` are empty for as long as the chain is `pending`. On the single sign-on tier, which is auto-approved, they are the signed-in identity and the genesis time, so every block names a human with no special case.
-- **No recovery twin.** The first twin is #1R, minted with #1 at the agent's first `EXTEND`.
-
-Rules that follow:
+Block #0, the start of the chain: self-signed, no Previous Block, Origin without approval fields, no twin. Rules that follow:
 
 - **chainauth is the only author of Origin.** The verifier compares Origin byte for byte, so the client never composes it. The genesis reply returns the canonical Origin string; once the approval queue clears the chain, the next `EXTEND` acknowledgement and the status call return the completed string. The client copies those bytes into every block it mints.
-- **Approval never blocks the agent, only its requests.** On every tier the agent's first act is `EXTEND`, before approval; a `pending` chain accepts `EXTEND` and `ACTIVATE` and refuses ordinary requests. The approval fields land on the first block minted after approval. So the approver sees the host that actually holds the chain, and block #0's key is dead within seconds of startup whatever the queue does. Chain status after genesis: `active` on single sign-on and on workload identity with the queue off; `pending` on the token tier and on workload identity with the queue on.
-- **One live chain per identity.** A genesis for a `(tenant, agent)` that already has a live chain is hard signal H7: the genesis is refused and the live chain is halted at once. The finding shows the live head and the attempt's Origin (bootstrap, token fingerprint, issuer, source), so an operator who forgot to retire the old chain un-halts it as recorded, and a stolen bootstrap credential is attributed. Replacing a chain on purpose is retire, then genesis.
+- **Approval never blocks the agent, only its requests.** On every tier the agent's first act is `EXTEND`, before approval; a `pending` chain accepts `EXTEND` and `ACTIVATE` and refuses ordinary requests. The approval fields land on the first block minted after approval. So the approver sees the host that actually holds the chain, and block #0's key is dead within seconds of startup whatever the queue does.
+- **One live chain per identity.** A genesis for a `(tenant, agent)` that already has a live chain is hard signal H7: the genesis is refused and the live chain is halted at once. Replacing a chain on purpose is retire, then genesis.
 - **Block #0 is otherwise an ordinary head.** It is `retired` when #1 is accepted and its key is zeroed like any head key. The token tier adds one step: the agent deletes the handed-over file, so that key is useful for exactly one call.
 
 **Who mints it depends on the tier.**
@@ -154,12 +138,9 @@ Rules that follow:
 
 ![Recovery twin #1042R](images/cert_recovery.svg)
 
-Twin #1042R, minted in the same rotation as head #1042. It is the same certificate in every way that binds it to the chain, and different in every way that matters for storage.
+Twin #1042R, minted in the same rotation as head #1042: the same certificate in every way that binds it to the chain, different in its key, serial and `role`. Its private key is the one key written to disk, at mode 0600, and is read only after a restart.
 
-- **Same:** parent, Issuer, Authority Key Identifier, Previous Block hash, SPIFFE ID, Origin, sequence number, Not Before and Not After. The parent signs both children and the client sends both in one `EXTEND`. An expired twin still activates, because validity bounds ordinary requests only.
-- **Different:** its own key pair and Subject Key Identifier, its own random serial, and `role=recovery` in the Chain extension. Its private key is the one key written to disk, at mode 0600, and is read only after a restart.
-- **Lifecycle.** `pending` while #1042 is the head; presented on anything but `ACTIVATE` it earns a 401 and an intrusion finding (S11), since someone has the disk file. On `ACTIVATE` after a restart it becomes the head, #1042 is retired, a resume event is logged and the client rotates at once. Once #1043 is accepted it is `void`, and a void twin on the wire is a fork. Kept in Postgres for the 72-hour staleness window.
-- **Crash safety.** The client writes the new twin to disk before sending `EXTEND` and keeps the previous one until the acknowledgement, so a crash mid-`EXTEND` still leaves one twin the server knows.
+**Crash safety.** The client writes the new twin to disk before sending `EXTEND` and keeps the previous one until the acknowledgement, so a crash mid-`EXTEND` still leaves one twin the server knows.
 
 #### The three kinds side by side
 
@@ -173,13 +154,13 @@ Genesis in full; the head and the twin as deltas. "Same" means byte for byte the
 | Signature Algorithm | ML-DSA-65 (FIPS 204, OID `2.16.840.1.101.3.4.3.18`) | Same | Same |
 | Issuer | `O = acme-7f3a, CN = prod-east-01 #0` (its own Subject: self-signed) | `O = acme-7f3a, CN = prod-east-01 #1041` (the parent's Subject) | Same as the head |
 | Subject | `O = acme-7f3a, CN = prod-east-01 #0`. O is the tenant id, CN is the agent id, `#` and the sequence, with `R` on the twin. For humans and `openssl` output; the verifier checks the SAN. | `O = acme-7f3a, CN = prod-east-01 #1042` | `O = acme-7f3a, CN = prod-east-01 #1042R` |
-| Validity | Not Before = mint time; Not After = + 11 min (9 min rotation + 2 min grace). Bounds ordinary requests only; `EXTEND` and `ACTIVATE` accept an expired block until the chain is stale (72 h). | From its own mint time | Same as the head: both are minted together. An expired twin still activates. |
+| Validity | Not Before = mint time; Not After = + 11 min (9 min rotation + 2 min grace). Bounds ordinary requests only; `EXTEND` and `ACTIVATE` accept an expired block until the chain is stale ([Timing](#timing)). | From its own mint time | Same as the head: both are minted together. An expired twin still activates. |
 | Subject Public Key | ML-DSA-65, 1952 bytes | Fresh key pair | Fresh key pair |
 | Private key (not a certificate field) | Signs block #1, then is zeroed like any head key. On the token tier the agent also deletes the handed-over file. | Memory only; dies with the process | On disk at 0600; read only after a restart |
 | Server checks | *Issuer == stored head's Subject (its own Subject on genesis); Not Before within clock skew; algorithm allowed.* | | |
 | **Standard extensions** | | | |
 | Subject Alternative Name (critical) | `URI:spiffe://kubecost.io/acme-7f3a/prod-east-01` | Same | Same |
-| Basic Constraints (critical) | `CA:TRUE`, so the block may sign the next one. Deliberate deviation from X509-SVID §4.1. | Same | Same |
+| Basic Constraints (critical) | `CA:TRUE`, so the block may sign the next one. Deliberate deviation from X509-SVID §4.1 ([SPIFFE conformance](#spiffe-conformance)). | Same | Same |
 | Key Usage (critical) | Digital Signature, Certificate Sign | Same | Same |
 | Extended Key Usage | TLS Web Client Authentication, TLS Web Server Authentication (both, per X509-SVID §4.4) | Same | Same |
 | Subject Key Identifier | SHA-1 of its own public key | Its own | Its own |
@@ -190,17 +171,17 @@ Genesis in full; the head and the twin as deltas. "Same" means byte for byte the
 | Previous Block (`.2`, critical) | **Absent.** There is no parent; this certificate's hash is block #1's Previous Block. *Must be absent on seq 0, present on every other block.* | SHA-384 of parent certificate #1041, DER, 48 bytes. *Equals SHA-384 of the stored head.* | Same as the head: both children hash the same parent. *Equals SHA-384 of the parent, which must be the head at `EXTEND` time.* |
 | Origin (`.3`) | `bootstrap=token;token_fp=3f9c...b7a1;issued_by=alex@example.com;approved_by=;approved_at=;` Written by chainauth; the client copies the bytes it returns. Approval fields empty while the chain is pending; on single sign-on they are the signed-in identity and the genesis time. *bootstrap matches how the genesis arrived; token_fp matches a live token of this tenant.* | `...;approved_by=hunter@example.com;approved_at=2026-12-10T19:02:00Z;` The first block minted after approval carries the approval fields, taken from the `EXTEND` acknowledgement; every block after copies Origin forward unchanged. *Equals the chain record byte for byte; a changed SAN or Origin halts the chain (H6).* | Same as the head. *Equals the chain record byte for byte.* |
 | **Signature** | | | |
-| Signed by | ML-DSA-65, 3309 bytes, with its own private key (sk_0). Self-signed: trust comes from Origin and the approval queue, not from this signature. *Verifies with the certificate's own public key; the chain is then created `active` (single sign-on; workload identity with the queue off) or `pending` (token tier; workload identity with the queue on).* | ML-DSA-65, 3309 bytes, with the parent's private key (sk_1041): an ordinary X.509 chain step and the second binding to the parent. Block #1 is signed by sk_0. *Verifies with the stored head's public key.* | Same as the head: the parent signs both children in the same rotation and the client sends both in one `EXTEND`. *Verifies with the stored head's public key at `EXTEND` time.* |
+| Signed by | ML-DSA-65, 3309 bytes, with its own private key (sk_0). Self-signed: trust comes from Origin and the approval queue, not from this signature. *Verifies with the certificate's own public key; the chain is then created `active` or `pending` per tier ([Chain and certificate states](#chain-and-certificate-states)).* | ML-DSA-65, 3309 bytes, with the parent's private key (sk_1041): an ordinary X.509 chain step and the second binding to the parent. Block #1 is signed by sk_0. *Verifies with the stored head's public key.* | Same as the head: the parent signs both children in the same rotation and the client sends both in one `EXTEND`. *Verifies with the stored head's public key at `EXTEND` time.* |
 | **Lifecycle** | | | |
-| Who mints it | Per tier: single sign-on, the user's own process; workload identity, the agent presenting its platform token; enrollment token, CI/CD or an operator, who hands the block and its key to the agent once. | The client, every nine minutes | The client, with the head |
-| States | Head until #1 is accepted, then `retired` and its key zeroed; the token tier also deletes the handed-over file. The agent `EXTEND`s before approval on every tier; a `pending` chain accepts `EXTEND` and `ACTIVATE` and refuses ordinary requests. | `head` once the `EXTEND` acknowledgement arrives. `retired` when #1043 is accepted, or when #1042R is activated. Kept for the 72 h staleness window. | `pending` while #1042 is the head. `ACTIVATE` after a restart makes it the head and retires #1042. `void` once #1043 is accepted. Kept for the 72 h staleness window. |
+| Who mints it | Per tier, see [Genesis](#genesis) | The client, every nine minutes | The client, with the head |
+| States | Head until #1 is accepted, then `retired` and its key zeroed; the token tier also deletes the handed-over file. The agent `EXTEND`s before approval on every tier. | `head` once the `EXTEND` acknowledgement arrives. `retired` when #1043 is accepted, or when #1042R is activated. Kept for the retention window. | `pending` while #1042 is the head. `ACTIVATE` after a restart makes it the head, retires #1042, logs a resume event, and the client rotates at once. `void` once #1043 is accepted. Kept for the retention window. |
 | Seen on the wire outside its role | Once retired: a retired or void certificate on any call is H2, halt. | Once retired: H2, halt. Requests signed by it after its twin's `ACTIVATE`: H3, halt. | Pending, on anything but `ACTIVATE`: 401 and a finding (S11). Void: a fork, H2. |
 
 ### Extension encoding
 
 Chain and Origin are UTF-8 `key=value;` lists in a fixed key order with no whitespace. Inside a value only `=`, `;`, `%` and bytes outside printable ASCII are percent-encoded, so emails and timestamps read literally in `openssl` output and the lists compare byte for byte. `approved_at` is RFC 3339 UTC with seconds. `approved_by` and `approved_at` are empty, not absent, before approval. Previous Block is a raw 48-byte OCTET STRING.
 
-Key order: Chain is `chain_id`, `seq`, `role`. Origin is `bootstrap`, `token_fp`, `issued_by`, `approved_by`, `approved_at`.
+Key order: Chain is `chain_id`, `seq`, `role`. Origin is `bootstrap` (`sso`, `workload` or `token`), `token_fp`, `issued_by`, `approved_by`, `approved_at`. `token_fp` is the first sixteen bytes of SHA-384 of the bootstrap credential; it lets one query find and halt every chain a leaked token minted.
 
 ### SPIFFE conformance
 
@@ -210,7 +191,7 @@ Checked against the two SPIFFE standards, both marked *Stability: Stable*: [SPIF
 | --- | --- | --- | --- |
 | Scheme MUST be `spiffe`; no query or fragment | SPIFFE-ID §2 | `spiffe://kubecost.io/acme-7f3a/prod-east-01` | Conforms |
 | Trust domain lowercase, `[a-z0-9.-_]`, no userinfo, no port, no percent-encoding | SPIFFE-ID §2.1 | `kubecost.io` | Conforms |
-| Path: no empty segments, no `.` or `..`, no trailing slash; segments `[a-zA-Z0-9.-_]` | SPIFFE-ID §2.2 | `/acme-7f3a/prod-east-01`; tenant and agent ids generated from that alphabet | Conforms; enforced at genesis |
+| Path: no empty segments, no `.` or `..`, no trailing slash; segments `[a-zA-Z0-9.-_]` | SPIFFE-ID §2.2 | `/acme-7f3a/prod-east-01`, tenant then agent and nothing else; ids generated from that alphabet | Conforms; enforced at genesis |
 | IDs up to 2048 bytes MUST be supported; trust domain at most 255 | SPIFFE-ID §2.3 | 48 bytes | Conforms |
 | Scheme and trust domain case-insensitive, path case-sensitive | SPIFFE-ID §2.4 | Verifier compares the path byte for byte, the rest lowercased | Conforms |
 | Exactly one URI SAN; more MUST be rejected | X509-SVID §2 | One URI SAN, no other SANs | Conforms |
@@ -224,57 +205,35 @@ Checked against the two SPIFFE standards, both marked *Stability: Stable*: [SPIF
 | Signing certificates MUST NOT be used for authentication; their SPIFFE ID MUST NOT have a path | X509-SVID §3.2 | Every block authenticates and signs its child | **Deviates by design** |
 | Trust validation MUST follow RFC 5280 path validation against a CA bundle | X509-SVID §5.1, §6 | No bundle. The server verifies the parent's signature and the hash link, then looks the certificate up by hash in the ledger | **Deviates by design** |
 
-**Why the deviation.** SPIFFE separates a signing certificate (CA, long-lived, never authenticates) from a leaf (authenticates, cannot sign). AuthChain collapses the two: each block is signed by the one before it and authenticates until the next one exists, so every block is both. `CA:TRUE` with `keyCertSign` is what makes the parent's signature an ordinary X.509 chain step that any library can verify, and that signature is the second binding to the parent. The cost is that a stock SPIFFE validator, such as go-spiffe's `x509svid.Verify`, rejects the block under §5.2. That code path is never used: trust comes from the ledger lookup, not from path validation against a bundle, and the agent library's documentation says so.
+**Why the deviation.** SPIFFE separates a signing certificate (CA, long-lived, never authenticates) from a leaf (authenticates, cannot sign). AuthChain collapses the two: each block is signed by the one before it and authenticates until the next one exists, so every block is both. `CA:TRUE` with `keyCertSign` is what makes the parent's signature an ordinary X.509 chain step that any library can verify, and that signature is the second binding to the parent. The cost is that a stock SPIFFE validator, such as go-spiffe's `x509svid.Verify`, rejects the block under §5.2. That code path is never used: trust comes from the ledger lookup, not from path validation against a bundle, and the agent library's documentation says not to wire a SPIFFE validator in front of it. The conformant alternative is recorded under [Alternatives Considered](#a-spiffe-conformant-leaf-drop-catrue-and-keycertsign).
 
-### Client and certificate chain
+### Request path
 
 ![Client and certificate chain](images/client_chain.svg)
 
-The focus view of the client.
-
-- **Each block is a certificate.** X.509 in the SPIFFE SVID shape with an ML-DSA-65 key, bound to its parent twice: the parent's private key signs it (the parent is its Issuer) and the Previous Block extension carries SHA-384 of the parent certificate.
-- **One identity for the whole chain.** The SPIFFE ID is `spiffe://<trust-domain>/<tenant-id>/<agent-id>` and is the same on every certificate. The path is tenant then agent, nothing else.
-- **Every request.** A TLS 1.3 mTLS handshake with the head certificate, plus a `Chain-Sig` header signed with ML-DSA-65 over method, path, body hash, host, time and nonce.
-- **Every nine minutes.** The client generates two key pairs and mints two children of the current head: the next head, whose key stays in memory only, and a recovery twin, whose key is the one thing written to disk. Both go to the chainauth service in one `EXTEND` call with the head hash and a proof signed by the head key. The service stores the next head as `head` and the twin as `pending`.
-- **Between sending `EXTEND` and the acknowledgement** the client holds new requests (normally well under a second) and retries the same payload on no reply; it switches on the acknowledgement. The acknowledgement retires the old head, so this is what keeps a request signed under it from landing after retirement. The same child twice is a retry; a different child is a fork. Requests already on the wire when `EXTEND` is sent are not recalled; `EXTEND` runs on the client's own timer at a quiet moment.
-- **After a restart** the head key is gone with the process. The client loads the twin from disk, sends `ACTIVATE`, becomes the head under the twin, and rotates at once. The chain and its history continue; no new genesis.
-- **A copied twin cannot be used silently.** A pending twin is refused for anything but `ACTIVATE` (a 401 and a finding, S11), so its only move is logged as a resume and collides with the live head, which is a fork.
-
-### Credential check
-
 ![Credential check, detailed](images/auth_check.svg)
-
-The end-to-end picture for an engineer, left to right.
-
-- **What the client keeps.** On disk: the public head and recovery certificates, the recovery key at 0600, retired certificates and chain metadata. In memory only: the head key.
-- **The chain.** Certificate blocks from genesis to head; the credential binds the head only.
-- **The request.** An ordinary API call over mTLS with the head certificate and the signed `Chain-Sig` header.
-- **The check.** The API's middleware takes the certificate from the handshake and the header and asks the chainauth service to verify. The service hashes the certificate, looks the hash up, gates on chain status (`halted` refuses every call, `held` still serves requests, `stale` only notifies), verifies the signature, time and nonce, and decides on the certificate's state.
-- **Three outcomes.** Head allows. A retired or void certificate, or a repeated nonce, is a suspected fork: halt and alert. A pending twin outside `ACTIVATE` (with a finding, S11), an unknown certificate, a bad signature or a time outside the clock window is a 401.
-- **What the API gets back.** The chain's tenant, agent, tier and issuer for its request context. Handlers take the tenant from here and from nowhere else.
 
 ![Credential check, simplified](images/auth_check_simple.svg)
 
-The same flow in plain words.
+The first diagram is the client's view, the second the end-to-end check for an engineer, the third the same check in plain words.
 
-- **What the client stores.** Its identity, the newest certificate with its key in memory, and a spare certificate for restarts with its key on disk. Nothing else to install: no agent, no proxy.
-- **The chain.** Each block is a certificate signed by the one before it, replaced every nine minutes together with the spare.
-- **The request.** Presents the newest certificate and signs each call, so a copy cannot be replayed.
-- **Three outcomes** from the chainauth service: allow, fork suspected (a retired certificate or a replayed request: halt and alert), or reject.
-- **Nothing secret crosses the wire** and the service holds public information only.
+- **What the client keeps.** On disk: the public head and recovery certificates, the recovery key at 0600, retired certificates and chain metadata. In memory only: the head key.
+- **Every request.** An ordinary API call over TLS 1.3 mTLS with the head certificate, plus the `Chain-Sig` header signed with the head key over method, path, body hash, host, time and nonce.
+- **Every nine minutes.** The client generates two key pairs and mints the next head and the recovery twin as children of the current head. Both go to chainauth in one `EXTEND` with the head hash and a proof signed by the head key; the service stores the next head as `head` and the twin as `pending`. Between sending `EXTEND` and the acknowledgement the client holds new requests (normally well under a second) and retries the same payload on no reply; it switches on the acknowledgement. The acknowledgement retires the old head, so the hold is what keeps a request signed under it from landing after retirement. The same child twice is a retry; a different child is a fork. Requests already on the wire when `EXTEND` is sent are not recalled; `EXTEND` runs on the client's own timer at a quiet moment.
+- **After a restart** the head key is gone with the process. The client loads the twin from disk, sends `ACTIVATE`, becomes the head under the twin, and rotates at once. The chain and its history continue; no new genesis.
+- **The check.** The API's middleware takes the certificate from the handshake and the header and asks chainauth to verify. The service hashes the certificate, looks the hash up, gates on chain status ([Chain and certificate states](#chain-and-certificate-states)), verifies the signature, time and nonce, and decides on the certificate's state. The TLS layer accepts the client certificate; the application does the time check.
+- **Three outcomes.** Head allows. A retired or void certificate, or a repeated nonce, is a suspected fork: halt and alert. A pending twin outside `ACTIVATE` (with a finding, S11), an unknown certificate, a bad signature or a time outside the clock window is a 401.
+- **What the API gets back.** The chain's tenant, agent, tier and issuer for its request context. Handlers take the tenant from here and from nowhere else.
 
-### Where the ledger lives
+### The chainauth service
 
-- **One chainauth service** owns Postgres and serves genesis, `EXTEND`, `ACTIVATE`, status, un-halt and verification. Intrusion detection, approvals and halts have one home.
+- **One service** owns Postgres and serves genesis, `EXTEND`, `ACTIVATE`, status, un-halt and verification. Intrusion detection, approvals and halts have one home.
 - **Thin middleware in every API** that accepts agents: it does the mTLS handshake and calls the service. APIs stay stateless and never write to the ledger.
-- **L4 passthrough in front of every API and in front of chainauth.** Cloud load balancers cannot terminate ML-DSA client authentication, so the Go listener terminates TLS itself and the load balancer forwards TCP (PROXY protocol for the source address) and never sees the handshake.
-- **Postgres holds public material only**: certificates and hashes, two per rotation, with retired and void ones kept for the retention window (see [Retention](#retention)). No private keys anywhere on the server.
+- **L4 passthrough in front of every API and in front of chainauth.** MLDSA65 client authentication works Go to Go on Go 1.27, fails against OpenSSL in both directions, and no cloud load balancer terminates it. So the Go listener terminates TLS itself and the load balancer forwards TCP (PROXY protocol for the source address) and never sees the handshake. The testbed carries an interop test (Go client to Go verifier) and a negative test through a layer 7 terminator, so the rule is enforced by CI and not by memory. For a tenant that truly cannot pass TCP through, carrying the head certificate in a header is a middleware setting ([Alternatives Considered](#drop-tls-client-authentication-and-carry-the-head-certificate-in-a-header)).
+- **Postgres holds public material only**: certificates and hashes, kept per [Retention](#retention). No private keys anywhere on the server.
 - **Disaster recovery.** Synchronous replication of head and retired-certificate writes, so a failover loses nothing. After a point-in-time restore, chains changed after the restore point are halted and re-enroll. Clients are never allowed to fast-forward the server from their own chain, because that would weaken fork detection.
-- **The identity spectrum** seeds the genesis block. Single sign-on is auto-approved. Workload identity goes through the approval queue if the tenant enables it. Genesis blocks minted with an enrollment token always do. The token lives in CI/CD or with an operator, never on an agent; the agent receives only its genesis block.
 
 ### Algorithms
-
-Every algorithm is quantum safe.
 
 | Use | Algorithm | Standard | Why this one |
 |---|---|---|---|
@@ -283,13 +242,13 @@ Every algorithm is quantum safe.
 | `EXTEND` proof of possession | ML-DSA-65 | FIPS 204 | Same key again. |
 | `prev_hash`, `cert_hash`, body hash, `token_fp` | SHA-384 | FIPS 180-4 | 192-bit preimage resistance against Grover, matching the level-3 signature. CNSA 2.0 requires it and it costs nothing here. |
 | TLS key exchange | X25519MLKEM768 (hybrid) | FIPS 203 + RFC 7748 | Go 1.24 and later use it by default. The hybrid is the current IETF and browser consensus. |
-| TLS client authentication | MLDSA65 signature scheme in TLS 1.3 | FIPS 204, draft-ietf-tls-mldsa | Go 1.27 `crypto/tls` offers `MLDSA65` as a `SignatureScheme`, so the head certificate authenticates the handshake with the same post-quantum key. TLS 1.3 only. |
+| TLS client authentication | MLDSA65 signature scheme in TLS 1.3 | FIPS 204, draft-ietf-tls-mldsa | Go 1.27 `crypto/tls` offers `MLDSA65` as a `SignatureScheme`, so the head certificate authenticates the handshake with the same post-quantum key. TLS 1.3 only. Interoperates Go to Go only, hence [L4 passthrough](#the-chainauth-service). |
 | Verifier's own TLS certificate | ML-DSA-65 chain from a private CA, root pinned in the agent library | FIPS 204 | Public CAs do not issue ML-DSA server certificates. CA tooling and root rotation are a follow-up design. |
 | Randomness | `crypto/rand` | | Key generation, nonces and the ML-DSA randomized signing mode. |
 
-All of it is in the Go 1.27 standard library (`crypto/mldsa`, `crypto/mlkem`, `crypto/x509`, `crypto/tls`), so no third-party cryptography.
+All of it is in the Go 1.27 standard library (`crypto/mldsa`, `crypto/mlkem`, `crypto/x509`, `crypto/tls`), so no third-party cryptography. Go 1.27 or later is the floor for both the agent library and the verifier.
 
-**Sizes.** An ML-DSA-65 certificate is roughly 5.5 KB against about 500 B for Ed25519. The `EXTEND` payload, which carries two certificates, is about 14.5 KB. The per-request header is about 4.5 KB (3.3 KB signature, base64url), within default header limits for Go, Envoy and nginx. Postgres stores two certificates per rotation.
+**Sizes.** An ML-DSA-65 certificate is roughly 5.5 KB against about 500 B for Ed25519. The `EXTEND` payload, which carries two certificates, is about 14.5 KB. The per-request header is about 4.5 KB (3.3 KB signature, base64url), within default header limits for Go, Envoy and nginx. At a ten-minute cadence the size is irrelevant.
 
 | | ML-DSA-65 | Ed25519 (for comparison) |
 |---|---|---|
@@ -298,23 +257,21 @@ All of it is in the Go 1.27 standard library (`crypto/mldsa`, `crypto/mlkem`, `c
 | Signature | 3309 B | 64 B |
 | Sign / verify | about 0.3 / 0.1 ms | about 0.05 / 0.1 ms |
 
-**Terminating ML-DSA client authentication.** MLDSA65 client authentication works Go to Go on Go 1.27, fails against OpenSSL in both directions, and no cloud load balancer terminates it. The design keeps it and requires L4 passthrough: the Go listener terminates TLS itself, in front of every API that accepts agents and in front of chainauth. The testbed adds an interop test (Go client to Go verifier) and a negative test through a layer 7 terminator, so the constraint is enforced by CI and not by memory.
-
 ### Timing
 
 | Parameter | Default | Meaning |
 | --- | --- | --- |
-| Rotation | 9 minutes | How often the client extends the chain. Agents post every 10 minutes, so every post rides on a fresh certificate. |
-| Grace | 2 minutes | Added to rotation for certificate validity (11 minutes). Bounds ordinary requests only. |
-| Staleness | 72 hours | No `EXTEND` for this long marks the chain stale. Covers a laptop shut down over a weekend. Also the default retention window for retired and void certificates (see [Retention](#retention)). `EXTEND` and `ACTIVATE` are accepted until then even on an expired certificate. |
+| Rotation | 9 minutes | How often the client extends the chain. Agents post every 10 minutes, so every post rides on a certificate minted since the last. |
+| Grace | 2 minutes | Added to rotation for certificate validity (11 minutes); absorbs clock skew and slow networks. Bounds ordinary requests only, so a sleeping laptop can still `EXTEND` or `ACTIVATE` on wake. |
+| Staleness | 72 hours | No `EXTEND` for this long marks the chain stale (S9). Covers a laptop shut down over a weekend. `EXTEND` and `ACTIVATE` are accepted until then even on an expired certificate. Also the default [retention](#retention) window. |
 
-All three are configurable per tenant. The security argument for the long staleness window is context, not expiry: a credential taken from a sleeping laptop produces requests with no matching `EXTEND` from the owner and an `ACTIVATE` from a new place, both of which the intrusion checks below catch.
+All three are configurable per tenant. The security argument for the long staleness window is context, not expiry: a credential taken from a sleeping laptop produces requests with no matching `EXTEND` from the owner and an `ACTIVATE` from a new place, both of which the intrusion checks catch.
 
 ### Chain and certificate states
 
 | Chain status | Ordinary requests | `EXTEND` / `ACTIVATE` | Set by |
 |---|---|---|---|
-| `active` | Served | Accepted | Genesis (auto-approved tiers), approval, un-halt, the first `EXTEND` after stale |
+| `active` | Served | Accepted | Genesis on single sign-on and on workload identity with the queue off; approval; un-halt; the first `EXTEND` after stale |
 | `pending` | Refused | Accepted | Genesis on the token tier, or on workload identity with the queue on |
 | `held` | Served | Require approval | A soft signal the tenant has configured to quarantine |
 | `halted` | Refused | Refused | Any hard signal, or an operator |
@@ -356,7 +313,7 @@ The checks the chainauth service runs. Every signal uses data already in the led
 
 **After a halt, the same chain continues.** A human reviews the finding, which shows both sides of the collision (certificates, source addresses, times), and un-halts in one of two ways:
 
-- *Resume as recorded*: the head stays whatever the ledger holds. Right when the halt was a false alarm (a crash loop, a duplicated `ACTIVATE` from the owner's own host).
+- *Resume as recorded*: the head stays whatever the ledger holds. Right when the halt was a false alarm (a crash loop, a duplicated `ACTIVATE` from the owner's own host, an operator who forgot to retire a chain before a new genesis).
 - *Void the disputed generation*: every child of the parent at which the fork happened is voided, so the head rolls back to that parent. The owner's process still holds the parent key in memory if it never got an acknowledgement, and in any case holds the previous recovery twin on disk, so it re-extends or activates on its next tick. The thief's child is gone.
 
 No new genesis. The copy that caused the halt may still exist; that is acceptable because every hard signal keeps watching and a second use halts the chain again with both findings attached. Un-halt is cheap to try and cheap to be wrong about.
@@ -370,7 +327,7 @@ No new genesis. The copy that caused the halt may still exist; that is acceptabl
 | H3 | Requests signed by the old head after `ACTIVATE` made the twin the head | The "dead" process is alive, so someone else activated the twin | Halt |
 | H5 | A nonce repeats within one generation | Replay of a captured request | Halt |
 | H6 | An `EXTEND` child's SAN or Origin differs from the chain record | A forged or rewritten block | Halt |
-| H7 | A genesis for a `(tenant, agent)` that already has a live chain | Someone with a genesis right is minting a second identity for a running agent: an operator who forgot to retire, or a stolen bootstrap credential taking the identity over | Refuse the genesis and halt the live chain. The finding shows the live head and the attempt's Origin. Un-halt as recorded if it was a mistake; replacing on purpose is retire, then genesis |
+| H7 | A genesis for a `(tenant, agent)` that already has a live chain | Someone with a genesis right is minting a second identity for a running agent: an operator who forgot to retire, or a stolen bootstrap credential taking the identity over | Refuse the genesis and halt the live chain. The finding shows the live head and the attempt's Origin (bootstrap, token fingerprint, issuer, source), so a mistake is un-halted as recorded and a stolen credential is attributed |
 
 **Soft signals: context, where the protocol alone cannot decide.**
 
@@ -384,7 +341,7 @@ No new genesis. The copy that caused the halt may still exist; that is acceptabl
 | S6 | Many 401s against one chain or tenant | Credential stuffing or a broken client | Rate-limit, alert |
 | S7 | Two `ACTIVATE`s for one generation from different hosts | Both the owner and a thief restarted | Halt once the second arrives |
 | S8 | An enrollment token mints chains at an unusual rate | The CI/CD or operator token leaked | Alert; every token-tier genesis is already in the approval queue, and `token_fp` in Origin finds every chain it minted in one query |
-| S9 | No `EXTEND` for longer than 72 hours | The agent is gone, or the laptop is away for more than a weekend | Stale: humans re-authenticate, agents notify, nothing blocked until a human decides |
+| S9 | No `EXTEND` for longer than the staleness window | The agent is gone, or the laptop is away for more than a weekend | Stale: humans re-authenticate, agents notify, nothing blocked until a human decides |
 | S10 | `ACTIVATE` arrives, but the server accepted a request signed by the current head less than one grace window (2 min) ago | Either the owner's process restarted right after posting (a rescheduled pod does this routinely), or someone else holds a copy of the twin. The protocol cannot tell which; H3 halts the moment the old process speaks again | Alert, with the last request's source attached |
 | S11 | A pending recovery twin on anything but `ACTIVATE` | Someone has the disk file and is probing. A copied twin can only ever `ACTIVATE`, so this proves a copy exists but not that the live head is contested; its `ACTIVATE`, when it comes, is S1 and then H3 or H2 | 401 and a finding with the source attached; S6 rate-limits repeats |
 
@@ -403,23 +360,10 @@ No new genesis. The copy that caused the halt may still exist; that is acceptabl
 - The hard checks belong in the verifier's request path and in the genesis, `EXTEND` and `ACTIVATE` handlers; they are cheap, since the data is already in the row the lookup returned.
 - Soft checks run as a job over the ledger, except S11, which the verifier raises inline when it refuses the twin. A first version is a handful of SQL queries on `chains` and `chain_certs` plus a request log keyed by `(chain_id, seq)`. S10 needs one more column: the time of the last request accepted under each head certificate.
 - Record the source address, ASN and country on every block registration and on a sample of requests; S1 and S5 need the history.
-- Certificate validity bounds ordinary requests. `EXTEND` and `ACTIVATE` accept an expired head or twin until the chain is stale. The TLS layer accepts the client certificate and the application does the time check.
 
 ### Device facts
 
 Device facts (hostname, OS, agent version, source address, and a device fingerprint) travel in the genesis and `EXTEND` requests, not in the certificate. They are shown, searched and used by trust rules, never trusted for identity. The fingerprint is SHA-384 over hardware-bound firmware identifiers (platform UUID and serial on macOS, SMBIOS UUID and BIOS serial on Windows, DMI `product_uuid` and `product_serial` on Linux, the instance id on a VM). Only the hash is stored, on the chain record, never in a certificate. On Kubernetes the fingerprint is SHA-384 over the cluster id (the `kube-system` namespace UID), the namespace, the service account UID and, when the agent has one, the UID of the PersistentVolumeClaim that holds the recovery twin; a DaemonSet uses the node's hardware identifier in place of the PVC term. The pod UID is never used, because it changes on every reschedule. Namespace and service account UID are claims in the projected token chainauth verifies at genesis, so the server recomputes them rather than trusting the report.
-
-## Rationale
-
-- **Certificates instead of bearer blocks.** A random bearer block is a secret that must cross the wire at every rotation and is indistinguishable from its copy. A certificate is public; the secret is a private key that never leaves the process. This one choice is what makes a credential window, server-delivered blocks and drift tolerance unnecessary.
-- **Two bindings to the parent.** The hash link makes the chain a ledger: any block's position is fixed by content. The issuer signature makes each step an ordinary X.509 chain step any library can verify and proves possession of the parent key at the moment of minting. Either alone would be defensible; both together let the server verify a child with one stored row and no CA bundle.
-- **Head-only credential.** The chain of issuer signatures, each verified at accept time and recorded in the event log, already proves the holder was present at every rotation. Re-proving it per request would mean holding several live private keys, which multiplies the theft surface for no gain.
-- **Client mints the child; switch on acknowledgement.** The alternative, server-issued blocks, turns a lost reply into a suspected theft. With the client minting and switching only on the acknowledgement, the same child arriving twice is a retry and a different child is a fork; there is no ambiguous case.
-- **Recovery twin on disk.** Agents restart constantly (pod reschedules, laptop reboots). Without a key on disk every restart would be a new genesis, which destroys history and floods the approval queue. The twin is a bounded exception: one key, one legal move, and that move is logged and collides with any live head.
-- **Nine-minute rotation, eleven-minute validity, 72-hour staleness.** Agents post every ten minutes, so each post rides on a certificate minted since the last. Two minutes of grace absorbs clock skew and slow networks. Seventy-two hours covers a laptop closed on Friday. Validity bounds ordinary requests only, so a sleeping laptop can still `EXTEND` or `ACTIVATE` on wake.
-- **A separate chainauth service.** One place for the ledger, intrusion detection, approvals and halts. A library in every API talking to Postgres directly would make every API a ledger writer and duplicate the detection logic per deployment.
-- **Quantum-safe throughout, from the standard library.** The cost is size: certificates ten times larger, headers of a few kilobytes, L4 passthrough because no load balancer terminates ML-DSA client authentication. At a ten-minute cadence the size is irrelevant and the passthrough is a deployment rule the testbed enforces.
-- **Un-halt continues the chain.** A halt is a detection, not a verdict. Forcing re-enrollment would discard the chain's identity and history without adding safety, since the hard signals keep watching either way.
 
 ## Consequences
 
@@ -434,21 +378,13 @@ Device facts (hostname, OS, agent version, source address, and a device fingerpr
 
 ### Negative
 
-- Stock SPIFFE validators reject the blocks. Any component that wants to trust AuthChain blocks must use the AuthChain verifier library.
-- ML-DSA client authentication in TLS 1.3 interoperates Go to Go only. Every endpoint that accepts agents needs L4 passthrough in front of a Go listener.
-- Certificates, `EXTEND` payloads and request headers are kilobytes rather than hundreds of bytes.
-- The private ML-DSA CA for the verifier's own certificate is a new operational component with its own root-rotation story.
+- Stock SPIFFE validators reject the blocks. Any component that wants to trust AuthChain blocks must use the AuthChain verifier library, the documented trust path ([SPIFFE conformance](#spiffe-conformance)).
+- ML-DSA client authentication in TLS 1.3 interoperates Go to Go only. Every endpoint that accepts agents needs L4 passthrough in front of a Go listener, enforced by the testbed ([The chainauth service](#the-chainauth-service)).
+- Certificates, `EXTEND` payloads and request headers are kilobytes rather than hundreds of bytes; bounded by the ten-minute cadence ([Algorithms](#algorithms)).
+- The private ML-DSA CA for the verifier's own certificate is a new operational component with its own root-rotation story ([Non-Goals](#non-goals)).
 - One identity per replica by design. Horizontally scaled consumers of the library need one chain per replica.
 - Anyone with a genesis right in a tenant can halt one running agent by attempting a duplicate genesis (H7). The attempt is attributed by Origin.
-- A thief who holds the chain when the owner's process dies for good keeps rotating with only soft signals watching.
-
-### Mitigations
-
-- The verifier library is the documented trust path; the agent library's documentation says not to wire a SPIFFE validator in front of the ledger lookup. A conformant leaf alternative is recorded below.
-- The testbed carries an interop test and a negative test through a layer 7 terminator, so the passthrough rule is enforced by CI. The header-carried-certificate fallback is a middleware setting for a tenant that truly cannot pass TCP through.
-- Size is bounded by cadence: metrics agents post every ten minutes.
-- CA tooling and root rotation are a named follow-up design, with root rollover carried in `EXTEND` replies as the leading candidate.
-- Operators retire chains on decommission; S1, S3, S4 and S5 remain for the owner-never-returns case.
+- A thief who holds the chain when the owner's process dies for good keeps rotating with only soft signals watching (S1, S3, S4, S5). Operators retire chains on decommission.
 
 ## Zero Trust Alignment
 
@@ -458,27 +394,27 @@ IBM defines zero trust as "a security strategy for modern multicloud networks" t
 
 > "Users, devices and workloads must pass continuous, contextual authentication and validation to access any resources."
 
-- **Every request is authenticated on its own.** The mTLS handshake proves possession of the head key and the `Chain-Sig` header binds that key to this method, path, body, host, time and nonce. There is no session that, once opened, is trusted thereafter.
-- **The credential itself is re-validated every nine minutes.** Each `EXTEND` registers a new link in the chain with the chainauth service, which verifies the parent's signature, the hash link, the SAN and Origin, and the sequence before accepting it. An agent that stops extending becomes `stale` within the staleness window and a human decides.
-- **Context travels with every registration.** Device facts (hostname, OS, agent version, source address, hardware-bound device fingerprint) arrive with genesis and every `EXTEND`, giving the soft signals (S1 to S11) the history they need to flag a new location, an odd cadence, an abnormal payload or an unusual hour.
-- **Closed by default.** A `pending` chain serves no ordinary request until approved; a `halted` chain serves none until a human un-halts it. Access is granted per chain and withdrawn per chain.
+- **Every request is authenticated on its own** by the mTLS handshake and the `Chain-Sig` header ([Request path](#request-path)). There is no session that, once opened, is trusted thereafter.
+- **The credential itself is re-validated every nine minutes.** Each `EXTEND` is verified before it is accepted, and an agent that stops extending becomes `stale` and a human decides.
+- **Context travels with every registration** ([Device facts](#device-facts)), giving the soft signals the history they need.
+- **Closed by default.** A `pending` chain serves no ordinary request until approved; a `halted` chain serves none until a human un-halts it.
 
 ### The principle of least privilege
 
 > "Least privilege is about narrowing an activity's blast radius."
 
-- **One identity per agent, never a pooled key.** Each metrics agent has its own chain and SPIFFE ID, so access is granted, observed, quarantined and revoked per agent. A halt affects exactly the one chain it names.
-- **The verifier scopes every request.** The middleware hands the API the chain's tenant, agent, tier and issuer, and handlers take the tenant from there and nowhere else, so an agent cannot reach outside its own tenant whatever it puts in the request.
-- **Bootstrap rights are tiered and bounded.** Single sign-on, workload identity and enrollment token carry different trust levels; the lower the tier, the more mandatory the approval. The enrollment token never reaches an agent, and every chain it mints carries its fingerprint, so its blast radius is one query wide.
+- **One identity per agent, never a pooled key**, so access is granted, observed, quarantined and revoked per agent. A halt affects exactly the one chain it names.
+- **The verifier scopes every request.** Handlers take the tenant from the verifier's answer and nowhere else, so an agent cannot reach outside its own tenant whatever it puts in the request.
+- **Bootstrap rights are tiered and bounded.** The lower the tier, the more mandatory the approval. The enrollment token never reaches an agent, and `token_fp` makes its blast radius one query wide.
 - **Permissions lapse.** Every private key is live for one rotation. The genesis key dies within seconds of startup; the head key dies with the process; the twin's key is spent on its one legal move.
 
 ### Breach assumption
 
 > "Zero trust enterprises operate on the assumption that hackers have already breached network resources."
 
-- **A breached server yields no credentials.** The ledger holds public material only: certificates and hashes. A compromise of chainauth, its Postgres or its backups tells an attacker who runs what, and gives them nothing with which to act as any agent.
-- **A breached agent is contained by the protocol, not by heuristics.** Assume an attacker with the agent's memory, its disk and perfect knowledge of the code. To keep acting as the agent past one rotation they must extend the chain, and so must the owner; the first time two different children of one parent reach the ledger (H1), or an old block reappears on the wire (H2, H3), or a request is replayed (H5), the chain is halted automatically and only that client loses access. A copied recovery twin can do one thing, announce itself (S1, S11), and that collides with the live head.
-- **A breached bootstrap is attributed and bounded.** A stolen enrollment token mints chains that all wait in the approval queue (S8) and all carry its `token_fp`; a genesis against a live identity halts and attributes the attempt (H7).
+- **A breached server yields no credentials.** The ledger holds public material only.
+- **A breached agent is contained by the protocol, not by heuristics.** Assume an attacker with the agent's memory, its disk and perfect knowledge of the code. To keep acting as the agent past one rotation they must extend the chain, and so must the owner; the first collision (H1, H2, H3, H5) halts the chain automatically and only that client loses access. A copied recovery twin can do one thing, announce itself (S1, S11), and that collides with the live head.
+- **A breached bootstrap is attributed and bounded** (S8, H7).
 - **Every data path is encrypted and authenticated.** TLS 1.3 with a hybrid post-quantum key exchange and post-quantum client authentication on every hop, with L4 passthrough so no intermediary terminates the handshake, and a private ML-DSA CA so the server's own identity cannot be forged by a quantum adversary.
 - **Recovery assumes the worst.** After a point-in-time restore, every chain changed after the restore point is halted and re-enrolls, rather than trusting clients to fast-forward the ledger.
 
@@ -488,17 +424,19 @@ The design does not claim that a compromised agent is prevented from sending any
 
 ## Alternatives Considered
 
+Each entry carries the reason the design went the other way; there is no separate rationale section.
+
 ### A credential over a sliding window of recent blocks
 
-**Rejected.** This is the shape other rotating-credential approaches take, and it exists to compensate for random bearer blocks with no hash link: it resists single-block exposure, implies continuous presence, and tolerates client and server drifting apart. The certificate design gets all three elsewhere (nothing secret crosses the wire, the issuer-signature chain proves presence, switch-on-acknowledgement removes drift), and a window would require several live private keys on the client, several lookups per request, and a server that retains exactly enough history to match any window position it accepts. Head only.
+**Rejected.** This is the shape other rotating-credential approaches take: a block is a random bearer value with no hash link, the server mints and delivers it, and the per-request proof is a hash over a window of recent values. The window exists to compensate for the bearer semantics: it resists single-block exposure, implies continuous presence, and tolerates client and server drifting apart. Each compensation fails in its own way: the server must retain enough history to recognize an old proof or a stolen copy gets a plain reject instead of an alarm, a lost reply during an advance makes an honest retry look like theft, and every delivery message is a secret on the wire. The certificate design gets all three properties elsewhere: a certificate is public and the secret is a key that never leaves the process, the issuer-signature chain verified at every accept and recorded in the event log proves presence, and switch-on-acknowledgement removes drift. A window would also require several live private keys on the client, several lookups per request, and a server that retains exactly enough history to match any window position it accepts, multiplying the theft surface for no gain. Head only.
 
 ### Server-issued blocks
 
-**Rejected.** A lost reply makes an honest retry look like theft and puts a secret on the wire at every rotation. The client mints the child and switches only on the acknowledgement.
+**Rejected.** A lost reply makes an honest retry look like theft and puts a secret on the wire at every rotation. With the client minting the child and switching only on the acknowledgement, the same child arriving twice is a retry and a different child is a fork; there is no ambiguous case.
 
 ### Re-enroll on restart instead of a recovery twin
 
-**Rejected.** Pod reschedules are routine; re-enrolling would mint new chains constantly, flood the approval queue and hurt monitoring. Also rejected: a `RESUME` step under the bootstrap identity, because it puts the bootstrap credential at rest, which on the token tier is the static token this project removes; and the platform's own store (memory-backed volume plus re-enroll on reschedule), for the same churn.
+**Rejected.** Pod reschedules are routine; re-enrolling would mint new chains constantly, destroy history, flood the approval queue and hurt monitoring. The twin is a bounded exception: one key, one legal move, and that move is logged and collides with any live head. Also rejected: a `RESUME` step under the bootstrap identity, because it puts the bootstrap credential at rest, which on the token tier is the static token this project removes; and the platform's own store (memory-backed volume plus re-enroll on reschedule), for the same churn.
 
 ### A library in every API talking to Postgres directly
 
@@ -522,7 +460,7 @@ The design does not claim that a compromised agent is prevented from sending any
 
 ### Halt as terminal, with forced re-enrollment
 
-**Rejected.** Discards the chain's history and identity without adding safety, since every hard signal keeps watching after an un-halt.
+**Rejected.** A halt is a detection, not a verdict. Forcing re-enrollment discards the chain's history and identity without adding safety, since every hard signal keeps watching after an un-halt.
 
 ### Approve before block #1
 
@@ -542,10 +480,6 @@ The design does not claim that a compromised agent is prevented from sending any
 
 ## Notes
 
-- The interim OID arc `2.25.482060519` is a random 31-bit component because Go's `crypto/x509` rejects any extension OID component of 2^31 or more; a UUID-derived arc under 2.25 therefore cannot be used. Moving to a registered sub-arc is one rotation with the verifier accepting both arcs for 72 hours.
-- Go 1.27 or later is the floor for both the agent library and the verifier.
-- Chain status after genesis is `active` on single sign-on and on workload identity with the queue off, and `pending` on the token tier and on workload identity with the queue on.
-- The example identity throughout is `spiffe://kubecost.io/acme-7f3a/prod-east-01`, chain `ch_7Q2k9`, head #1042.
 - Companion documents not yet in this repository: the threat model (threats T01 to T31 against these boundaries, each tied to the signal that detects it) and the admin console and agent UX storyboards. The chainauth service API (verify, genesis, `EXTEND`, `ACTIVATE`, status, un-halt) is the next design artifact.
 - Follow-ups: enforce the SPIFFE path alphabet on tenant and agent ids at genesis; register the arc and extension names in an `oid_section` for `openssl -text`; the private CA and root rotation design; the interop and negative TLS tests in the testbed.
 
@@ -573,3 +507,4 @@ The design does not claim that a compromised agent is prevented from sending any
 | 2026-12-15 | Review: interim OID arc; `EXTEND` hold on in-flight requests; L4 passthrough for ML-DSA client authentication; chainauth as the only author of Origin; approval fields land after approval; H7 one live chain per identity; H4 becomes S11, former H7 becomes S10; block #0 is an ordinary head |
 | 2026-12-16 | Single sign-on tier takes an opaque provider assertion (OIDC first, SAML not precluded); device fingerprint composition |
 | 2026-12-17 | Reformatted as ADR-001 for this repository; Zero Trust Alignment section added, mapping the design onto IBM's three zero trust principles; Retention section added, bounding certificate retention to the window instead of forever; terminology: "chain" replaces "stream" throughout (Chain extension, `chain_id`, `Chain-Sig`, chainauth) |
+| 2026-12-17 | Reader-load pass: each fact given one home. The side-by-side table is the field specification and the per-kind prose keeps only rules; Rationale folded into Alternatives Considered; Client, Credential check and Where the ledger lives merged into Request path and The chainauth service; L4 passthrough, OID arc, Go floor and chain status after genesis each stated once; Mitigations folded into Negative consequences |
