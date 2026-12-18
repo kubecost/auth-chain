@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1090" viewBox="0 0 1240 1090">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="32" y="33.3" font-family="Arial" font-size="18" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">AuthChain threat model: ranking</text>
+<text x="32" y="51.5" font-family="Arial" font-size="12" fill="#555555" text-anchor="start" xml:space="preserve">Down: what falls. Across: how long the attack runs before the protocol itself raises a hard signal. Colour: severity after weighing both against the attacker&#x27;s cost.</text>
+<text x="710.0" y="84.5" font-family="Arial" font-size="12" fill="#444444" text-anchor="middle" font-weight="bold" xml:space="preserve">SILENCE: time before a hard signal (an H signal) fires</text>
+<text x="32" y="134.5" font-family="Arial" font-size="12" fill="#444444" text-anchor="start" font-weight="bold" xml:space="preserve">BLAST RADIUS</text>
+<rect x="230" y="114" width="240" height="36" fill="#F0F0F0" stroke="#999999" stroke-width="1"/>
+<text x="350.0" y="129.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="middle" font-weight="bold" xml:space="preserve">At once</text>
+<text x="350.0" y="142.6" font-family="Arial" font-size="9" fill="#555555" text-anchor="middle" font-style="italic" xml:space="preserve">a hard signal fires on first use</text>
+<rect x="470" y="114" width="240" height="36" fill="#F0F0F0" stroke="#999999" stroke-width="1"/>
+<text x="590.0" y="129.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="middle" font-weight="bold" xml:space="preserve">Minutes</text>
+<text x="590.0" y="142.6" font-family="Arial" font-size="9" fill="#555555" text-anchor="middle" font-style="italic" xml:space="preserve">by the next rotation</text>
+<rect x="710" y="114" width="240" height="36" fill="#F0F0F0" stroke="#999999" stroke-width="1"/>
+<text x="830.0" y="129.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="middle" font-weight="bold" xml:space="preserve">Hours</text>
+<text x="830.0" y="142.6" font-family="Arial" font-size="9" fill="#555555" text-anchor="middle" font-style="italic" xml:space="preserve">until the owner speaks or a human looks</text>
+<rect x="950" y="114" width="240" height="36" fill="#F0F0F0" stroke="#999999" stroke-width="1"/>
+<text x="1070.0" y="129.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="middle" font-weight="bold" xml:space="preserve">Indefinite</text>
+<text x="1070.0" y="142.6" font-family="Arial" font-size="9" fill="#555555" text-anchor="middle" font-style="italic" xml:space="preserve">no hard signal ever</text>
+<rect x="30" y="150" width="190" height="92" fill="#F0F0F0" stroke="#999999" stroke-width="1"/>
+<text x="38" y="193.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">Every tenant</text>
+<text x="38" y="206.6" font-family="Arial" font-size="9" fill="#555555" text-anchor="start" font-style="italic" xml:space="preserve">all agents on all APIs</text>
+<rect x="230" y="150" width="240" height="92" fill="#FDEDE4" stroke="#BBBBBB" stroke-width="1"/>
+<rect x="470" y="150" width="240" height="92" fill="#FDEDE4" stroke="#BBBBBB" stroke-width="1"/>
+<rect x="710" y="150" width="240" height="92" fill="#FBDCDC" stroke="#BBBBBB" stroke-width="1"/>
+<rect x="950" y="150" width="240" height="92" fill="#FBDCDC" stroke="#BBBBBB" stroke-width="1"/>
+<rect x="969.0" y="173.0" width="46" height="20" rx="10" fill="#B71C1C" stroke="#B71C1C" stroke-width="1"/>
+<text x="992.0" y="186.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T01</text>
+<rect x="1021.0" y="173.0" width="46" height="20" rx="10" fill="#B71C1C" stroke="#B71C1C" stroke-width="1"/>
+<text x="1044.0" y="186.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T02</text>
+<rect x="1073.0" y="173.0" width="46" height="20" rx="10" fill="#B71C1C" stroke="#B71C1C" stroke-width="1"/>
+<text x="1096.0" y="186.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T03</text>
+<rect x="1125.0" y="173.0" width="46" height="20" rx="10" fill="#B71C1C" stroke="#B71C1C" stroke-width="1"/>
+<text x="1148.0" y="186.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T04</text>
+<rect x="1021.0" y="199.0" width="46" height="20" rx="10" fill="#E65100" stroke="#E65100" stroke-width="1"/>
+<text x="1044.0" y="212.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T07</text>
+<rect x="1073.0" y="199.0" width="46" height="20" rx="10" fill="#E65100" stroke="#E65100" stroke-width="1"/>
+<text x="1096.0" y="212.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T15</text>
+<rect x="30" y="242" width="190" height="92" fill="#F0F0F0" stroke="#999999" stroke-width="1"/>
+<text x="38" y="285.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">One tenant</text>
+<text x="38" y="298.6" font-family="Arial" font-size="9" fill="#555555" text-anchor="start" font-style="italic" xml:space="preserve">any agent in it, or new ones</text>
+<rect x="230" y="242" width="240" height="92" fill="#FFF7E6" stroke="#BBBBBB" stroke-width="1"/>
+<rect x="327.0" y="278.0" width="46" height="20" rx="10" fill="#C98A00" stroke="#C98A00" stroke-width="1"/>
+<text x="350.0" y="291.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T17</text>
+<rect x="470" y="242" width="240" height="92" fill="#FDEDE4" stroke="#BBBBBB" stroke-width="1"/>
+<rect x="710" y="242" width="240" height="92" fill="#FDEDE4" stroke="#BBBBBB" stroke-width="1"/>
+<rect x="755.0" y="278.0" width="46" height="20" rx="10" fill="#E65100" stroke="#E65100" stroke-width="1"/>
+<text x="778.0" y="291.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T11</text>
+<rect x="807.0" y="278.0" width="46" height="20" rx="10" fill="#C98A00" stroke="#C98A00" stroke-width="1"/>
+<text x="830.0" y="291.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T18</text>
+<rect x="859.0" y="278.0" width="46" height="20" rx="10" fill="#C98A00" stroke="#C98A00" stroke-width="1"/>
+<text x="882.0" y="291.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T21</text>
+<rect x="950" y="242" width="240" height="92" fill="#FBDCDC" stroke="#BBBBBB" stroke-width="1"/>
+<rect x="969.0" y="278.0" width="46" height="20" rx="10" fill="#E65100" stroke="#E65100" stroke-width="1"/>
+<text x="992.0" y="291.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T09</text>
+<rect x="1021.0" y="278.0" width="46" height="20" rx="10" fill="#E65100" stroke="#E65100" stroke-width="1"/>
+<text x="1044.0" y="291.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T13</text>
+<rect x="1073.0" y="278.0" width="46" height="20" rx="10" fill="#E65100" stroke="#E65100" stroke-width="1"/>
+<text x="1096.0" y="291.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T14</text>
+<rect x="1125.0" y="278.0" width="46" height="20" rx="10" fill="#C98A00" stroke="#C98A00" stroke-width="1"/>
+<text x="1148.0" y="291.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T20</text>
+<rect x="30" y="334" width="190" height="92" fill="#F0F0F0" stroke="#999999" stroke-width="1"/>
+<text x="38" y="377.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">One agent, indefinitely</text>
+<text x="38" y="390.6" font-family="Arial" font-size="9" fill="#555555" text-anchor="start" font-style="italic" xml:space="preserve">for as long as it goes unseen</text>
+<rect x="230" y="334" width="240" height="92" fill="#FFF7E6" stroke="#BBBBBB" stroke-width="1"/>
+<rect x="470" y="334" width="240" height="92" fill="#FFF7E6" stroke="#BBBBBB" stroke-width="1"/>
+<rect x="710" y="334" width="240" height="92" fill="#FDEDE4" stroke="#BBBBBB" stroke-width="1"/>
+<rect x="807.0" y="370.0" width="46" height="20" rx="10" fill="#C98A00" stroke="#C98A00" stroke-width="1"/>
+<text x="830.0" y="383.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T19</text>
+<rect x="950" y="334" width="240" height="92" fill="#FDEDE4" stroke="#BBBBBB" stroke-width="1"/>
+<rect x="969.0" y="357.0" width="46" height="20" rx="10" fill="#E65100" stroke="#E65100" stroke-width="1"/>
+<text x="992.0" y="370.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T05</text>
+<rect x="1021.0" y="357.0" width="46" height="20" rx="10" fill="#E65100" stroke="#E65100" stroke-width="1"/>
+<text x="1044.0" y="370.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T08</text>
+<rect x="1073.0" y="357.0" width="46" height="20" rx="10" fill="#E65100" stroke="#E65100" stroke-width="1"/>
+<text x="1096.0" y="370.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T12</text>
+<rect x="1125.0" y="357.0" width="46" height="20" rx="10" fill="#C98A00" stroke="#C98A00" stroke-width="1"/>
+<text x="1148.0" y="370.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T22</text>
+<rect x="1047.0" y="383.0" width="46" height="20" rx="10" fill="#C98A00" stroke="#C98A00" stroke-width="1"/>
+<text x="1070.0" y="396.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T23</text>
+<rect x="30" y="426" width="190" height="92" fill="#F0F0F0" stroke="#999999" stroke-width="1"/>
+<text x="38" y="469.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">One agent, up to 72 h</text>
+<text x="38" y="482.6" font-family="Arial" font-size="9" fill="#555555" text-anchor="start" font-style="italic" xml:space="preserve">the staleness window</text>
+<rect x="230" y="426" width="240" height="92" fill="#FAFAFA" stroke="#BBBBBB" stroke-width="1"/>
+<rect x="470" y="426" width="240" height="92" fill="#FFF7E6" stroke="#BBBBBB" stroke-width="1"/>
+<rect x="710" y="426" width="240" height="92" fill="#FFF7E6" stroke="#BBBBBB" stroke-width="1"/>
+<rect x="807.0" y="462.0" width="46" height="20" rx="10" fill="#E65100" stroke="#E65100" stroke-width="1"/>
+<text x="830.0" y="475.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T10</text>
+<rect x="950" y="426" width="240" height="92" fill="#FDEDE4" stroke="#BBBBBB" stroke-width="1"/>
+<rect x="30" y="518" width="190" height="92" fill="#F0F0F0" stroke="#999999" stroke-width="1"/>
+<text x="38" y="561.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">One agent, up to 11 min</text>
+<text x="38" y="574.6" font-family="Arial" font-size="9" fill="#555555" text-anchor="start" font-style="italic" xml:space="preserve">certificate validity</text>
+<rect x="230" y="518" width="240" height="92" fill="#FAFAFA" stroke="#BBBBBB" stroke-width="1"/>
+<rect x="470" y="518" width="240" height="92" fill="#FAFAFA" stroke="#BBBBBB" stroke-width="1"/>
+<rect x="567.0" y="554.0" width="46" height="20" rx="10" fill="#C98A00" stroke="#C98A00" stroke-width="1"/>
+<text x="590.0" y="567.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T16</text>
+<rect x="710" y="518" width="240" height="92" fill="#FFF7E6" stroke="#BBBBBB" stroke-width="1"/>
+<rect x="950" y="518" width="240" height="92" fill="#FFF7E6" stroke="#BBBBBB" stroke-width="1"/>
+<rect x="30" y="610" width="190" height="92" fill="#F0F0F0" stroke="#999999" stroke-width="1"/>
+<text x="38" y="653.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">No impersonation</text>
+<text x="38" y="666.6" font-family="Arial" font-size="9" fill="#555555" text-anchor="start" font-style="italic" xml:space="preserve">availability or information only</text>
+<rect x="230" y="610" width="240" height="92" fill="#FAFAFA" stroke="#BBBBBB" stroke-width="1"/>
+<rect x="249.0" y="633.0" width="46" height="20" rx="10" fill="#C98A00" stroke="#C98A00" stroke-width="1"/>
+<text x="272.0" y="646.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T24</text>
+<rect x="301.0" y="633.0" width="46" height="20" rx="10" fill="#607D8B" stroke="#607D8B" stroke-width="1"/>
+<text x="324.0" y="646.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T26</text>
+<rect x="353.0" y="633.0" width="46" height="20" rx="10" fill="#607D8B" stroke="#607D8B" stroke-width="1"/>
+<text x="376.0" y="646.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T29</text>
+<rect x="405.0" y="633.0" width="46" height="20" rx="10" fill="#607D8B" stroke="#607D8B" stroke-width="1"/>
+<text x="428.0" y="646.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T30</text>
+<rect x="327.0" y="659.0" width="46" height="20" rx="10" fill="#607D8B" stroke="#607D8B" stroke-width="1"/>
+<text x="350.0" y="672.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T31</text>
+<rect x="470" y="610" width="240" height="92" fill="#FAFAFA" stroke="#BBBBBB" stroke-width="1"/>
+<rect x="710" y="610" width="240" height="92" fill="#FAFAFA" stroke="#BBBBBB" stroke-width="1"/>
+<rect x="807.0" y="646.0" width="46" height="20" rx="10" fill="#C98A00" stroke="#C98A00" stroke-width="1"/>
+<text x="830.0" y="659.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T25</text>
+<rect x="950" y="610" width="240" height="92" fill="#FFF7E6" stroke="#BBBBBB" stroke-width="1"/>
+<rect x="995.0" y="646.0" width="46" height="20" rx="10" fill="#E65100" stroke="#E65100" stroke-width="1"/>
+<text x="1018.0" y="659.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T06</text>
+<rect x="1047.0" y="646.0" width="46" height="20" rx="10" fill="#607D8B" stroke="#607D8B" stroke-width="1"/>
+<text x="1070.0" y="659.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T27</text>
+<rect x="1099.0" y="646.0" width="46" height="20" rx="10" fill="#607D8B" stroke="#607D8B" stroke-width="1"/>
+<text x="1122.0" y="659.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T28</text>
+<text x="232" y="721.1" font-family="Arial" font-size="10" fill="#444444" text-anchor="start" font-style="italic" xml:space="preserve">Threats drift up and right as mitigations fail: T08, T09, T22 and T23 sit in &#x27;indefinite&#x27; because a single permissive code path puts them there. T10 and T16 move to &#x27;one agent, indefinitely&#x27; if the owner never returns.</text>
+<rect x="30" y="742" width="72" height="20" rx="10" fill="#B71C1C" stroke="#B71C1C" stroke-width="1"/>
+<text x="66.0" y="755.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">Critical</text>
+<text x="108" y="755.1" font-family="Arial" font-size="10" fill="#444444" text-anchor="start" xml:space="preserve">every tenant falls, silently</text>
+<rect x="630" y="742" width="72" height="20" rx="10" fill="#E65100" stroke="#E65100" stroke-width="1"/>
+<text x="666.0" y="755.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">High</text>
+<text x="708" y="755.1" font-family="Arial" font-size="10" fill="#444444" text-anchor="start" xml:space="preserve">one tenant or one agent for days, or ledger integrity</text>
+<rect x="30" y="772" width="72" height="20" rx="10" fill="#C98A00" stroke="#C98A00" stroke-width="1"/>
+<text x="66.0" y="785.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">Medium</text>
+<text x="108" y="785.1" font-family="Arial" font-size="10" fill="#444444" text-anchor="start" xml:space="preserve">one agent for minutes, a class denied, or one bug from failing</text>
+<rect x="630" y="772" width="72" height="20" rx="10" fill="#607D8B" stroke="#607D8B" stroke-width="1"/>
+<text x="666.0" y="785.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">Low</text>
+<text x="708" y="785.1" font-family="Arial" font-size="10" fill="#444444" text-anchor="start" xml:space="preserve">information, noise, or a halt the attacker cannot profit from</text>
+<text x="32" y="824.6" font-family="Arial" font-size="9" fill="#333333" text-anchor="start" xml:space="preserve">T01  chainauth service compromise</text>
+<text x="32" y="840.6" font-family="Arial" font-size="9" fill="#333333" text-anchor="start" xml:space="preserve">T02  Supply-chain compromise of the agent library</text>
+<text x="32" y="856.6" font-family="Arial" font-size="9" fill="#333333" text-anchor="start" xml:space="preserve">T03  Direct write access to the Postgres ledger</text>
+<text x="32" y="872.6" font-family="Arial" font-size="9" fill="#333333" text-anchor="start" xml:space="preserve">T04  Cryptanalytic break of ML-DSA-65 or SHA-384</text>
+<text x="32" y="888.6" font-family="Arial" font-size="9" fill="#333333" text-anchor="start" xml:space="preserve">T05  Full compromise of an agent host</text>
+<text x="32" y="904.6" font-family="Arial" font-size="9" fill="#333333" text-anchor="start" xml:space="preserve">T06  Compromise of the private ML-DSA CA</text>
+<text x="32" y="920.6" font-family="Arial" font-size="9" fill="#333333" text-anchor="start" xml:space="preserve">T07  Middleware bypass (unprotected route, legacy token, long verify cache)</text>
+<text x="32" y="936.6" font-family="Arial" font-size="9" fill="#333333" text-anchor="start" xml:space="preserve">T08  Field smuggling in a minted child</text>
+<text x="32" y="952.6" font-family="Arial" font-size="9" fill="#333333" text-anchor="start" xml:space="preserve">T09  Confused deputy: tenant taken from the request</text>
+<text x="32" y="968.6" font-family="Arial" font-size="9" fill="#333333" text-anchor="start" xml:space="preserve">T10  Recovery twin stolen from a sleeping host</text>
+<text x="32" y="984.6" font-family="Arial" font-size="9" fill="#333333" text-anchor="start" xml:space="preserve">T11  Enrollment token stolen from CI/CD or an operator</text>
+<text x="32" y="1000.6" font-family="Arial" font-size="9" fill="#333333" text-anchor="start" xml:space="preserve">T12  SSO session or IdP compromise</text>
+<text x="32" y="1016.6" font-family="Arial" font-size="9" fill="#333333" text-anchor="start" xml:space="preserve">T13  Approver compromise or rubber-stamp approval</text>
+<text x="32" y="1032.6" font-family="Arial" font-size="9" fill="#333333" text-anchor="start" xml:space="preserve">T14  Operator compromise (halt, un-halt, void)</text>
+<text x="32" y="1048.6" font-family="Arial" font-size="9" fill="#333333" text-anchor="start" xml:space="preserve">T15  Forged verify replies on the API to chainauth hop</text>
+<text x="32" y="1064.6" font-family="Arial" font-size="9" fill="#333333" text-anchor="start" xml:space="preserve">T16  Head key read from process memory</text>
+<text x="632" y="824.6" font-family="Arial" font-size="9" fill="#333333" text-anchor="start" xml:space="preserve">T17  Cloned identity (image or copied directory)</text>
+<text x="632" y="840.6" font-family="Arial" font-size="9" fill="#333333" text-anchor="start" xml:space="preserve">T18  Workload identity token theft</text>
+<text x="632" y="856.6" font-family="Arial" font-size="9" fill="#333333" text-anchor="start" xml:space="preserve">T19  Genesis hand-off interception (token tier)</text>
+<text x="632" y="872.6" font-family="Arial" font-size="9" fill="#333333" text-anchor="start" xml:space="preserve">T20  Agent-id collision at genesis</text>
+<text x="632" y="888.6" font-family="Arial" font-size="9" fill="#333333" text-anchor="start" xml:space="preserve">T21  Backup restore revival</text>
+<text x="632" y="904.6" font-family="Arial" font-size="9" fill="#333333" text-anchor="start" xml:space="preserve">T22  Algorithm downgrade in a child</text>
+<text x="632" y="920.6" font-family="Arial" font-size="9" fill="#333333" text-anchor="start" xml:space="preserve">T23  Chain-Sig canonicalization gaps</text>
+<text x="632" y="936.6" font-family="Arial" font-size="9" fill="#333333" text-anchor="start" xml:space="preserve">T24  chainauth unavailable for more than 11 minutes</text>
+<text x="632" y="952.6" font-family="Arial" font-size="9" fill="#333333" text-anchor="start" xml:space="preserve">T25  Per-agent network denial until stale</text>
+<text x="632" y="968.6" font-family="Arial" font-size="9" fill="#333333" text-anchor="start" xml:space="preserve">T26  Replay-induced halt</text>
+<text x="632" y="984.6" font-family="Arial" font-size="9" fill="#333333" text-anchor="start" xml:space="preserve">T27  Ledger read (dump, replica, backup)</text>
+<text x="632" y="1000.6" font-family="Arial" font-size="9" fill="#333333" text-anchor="start" xml:space="preserve">T28  PII in Origin</text>
+<text x="632" y="1016.6" font-family="Arial" font-size="9" fill="#333333" text-anchor="start" xml:space="preserve">T29  Weak client randomness</text>
+<text x="632" y="1032.6" font-family="Arial" font-size="9" fill="#333333" text-anchor="start" xml:space="preserve">T30  Client clock manipulation</text>
+<text x="632" y="1048.6" font-family="Arial" font-size="9" fill="#333333" text-anchor="start" xml:space="preserve">T31  Enumeration and 401 noise</text>
+</svg>
