@@ -546,7 +546,7 @@ The design does not claim that a compromised agent is prevented from sending any
 - Go 1.27 or later is the floor for both the agent library and the verifier.
 - Chain status after genesis is `active` on single sign-on and on workload identity with the queue off, and `pending` on the token tier and on workload identity with the queue on.
 - The example identity throughout is `spiffe://kubecost.io/acme-7f3a/prod-east-01`, chain `ch_7Q2k9`, head #1042.
-- Companion documents not yet in this repository: the threat model (threats T01 to T31 against these boundaries, each tied to the signal that detects it) and the admin console and agent UX storyboards. The chainauth service API (verify, genesis, `EXTEND`, `ACTIVATE`, status, un-halt) is the next design artifact.
+- Companion documents: [ADR-002](002-threat-model.md) is the threat model (threats T01 to T31 against these boundaries, each tied to the signal that detects it). Not yet in this repository: the admin console and agent UX storyboards. The chainauth service API (verify, genesis, `EXTEND`, `ACTIVATE`, status, retire, halt, un-halt) is the next design artifact.
 - Follow-ups: enforce the SPIFFE path alphabet on tenant and agent ids at genesis; register the arc and extension names in an `oid_section` for `openssl -text`; the private CA and root rotation design; the interop and negative TLS tests in the testbed.
 
 ## References
