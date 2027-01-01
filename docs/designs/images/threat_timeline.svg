@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="660" viewBox="0 0 1600 660">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="32" y="33.3" font-family="Arial" font-size="18" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">AuthChain threat model: what a stolen key buys, and when it is caught</text>
+<text x="32" y="51.5" font-family="Arial" font-size="12" fill="#555555" text-anchor="start" xml:space="preserve">Blue: the owner&#x27;s process. Red: the thief. Purple: the chainauth service. The dark box is the hard signal.</text>
+<rect x="60" y="84" width="46" height="22" rx="10" fill="#E65100" stroke="#E65100" stroke-width="1"/>
+<text x="83.0" y="98.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T10</text>
+<text x="116" y="99.2" font-family="Arial" font-size="14" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">Recovery twin copied from a sleeping laptop</text>
+<rect x="60" y="118" width="230" height="128" fill="#EAF2FB" stroke="#2F6DB5" stroke-width="1.5"/>
+<text x="69" y="135.8" font-family="Arial" font-size="11" fill="#2F6DB5" text-anchor="start" font-weight="bold" xml:space="preserve">Fri 18:00  owner</text>
+<text x="69" y="150.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Laptop sleeps.</text>
+<text x="69" y="164.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Head #1042 key in memory,</text>
+<text x="69" y="178.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">twin #1042R key on disk (0600).</text>
+<text x="69" y="192.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">No EXTENDs follow; the chain</text>
+<text x="69" y="206.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">is silent but not stale (72 h).</text>
+<polyline points="290,182.0 310,182.0" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="310" y="118" width="230" height="128" fill="#FDE7E7" stroke="#C62828" stroke-width="1.5"/>
+<text x="319" y="135.8" font-family="Arial" font-size="11" fill="#C62828" text-anchor="start" font-weight="bold" xml:space="preserve">Sat 02:00  thief</text>
+<text x="319" y="150.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Copies recovery.key and</text>
+<text x="319" y="164.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">recovery.crt: unlocked disk,</text>
+<text x="319" y="178.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">backup, or volume snapshot.</text>
+<text x="319" y="192.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">The only move this key allows</text>
+<text x="319" y="206.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">is ACTIVATE.</text>
+<polyline points="540,182.0 560,182.0" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="560" y="118" width="230" height="128" fill="#F3EEFA" stroke="#6B4FA0" stroke-width="1.5"/>
+<text x="569" y="135.8" font-family="Arial" font-size="11" fill="#6B4FA0" text-anchor="start" font-weight="bold" xml:space="preserve">Sat 02:05  ACTIVATE</text>
+<text x="569" y="150.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">#1042R presented from a new</text>
+<text x="569" y="164.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">address. Accepted: the owner is</text>
+<text x="569" y="178.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">silent. S1 alerts (new source</text>
+<text x="569" y="192.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">after silence); token tier</text>
+<text x="569" y="206.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">quarantines. #1042R is now head.</text>
+<polyline points="790,182.0 810,182.0" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="810" y="118" width="230" height="128" fill="#FDE7E7" stroke="#C62828" stroke-width="1.5"/>
+<text x="819" y="135.8" font-family="Arial" font-size="11" fill="#C62828" text-anchor="start" font-weight="bold" xml:space="preserve">Sat 02:05 to Mon  thief</text>
+<text x="819" y="150.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Rotates every 9 min (#1043,</text>
+<text x="819" y="164.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">#1044 ...), posts as the agent.</text>
+<text x="819" y="178.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Only soft signals: cadence (S3),</text>
+<text x="819" y="192.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">payload (S4), hours (S5).</text>
+<text x="819" y="206.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Exposure is the owner&#x27;s silence.</text>
+<polyline points="1040,182.0 1060,182.0" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="1060" y="118" width="230" height="128" fill="#EAF2FB" stroke="#2F6DB5" stroke-width="1.5"/>
+<text x="1069" y="135.8" font-family="Arial" font-size="11" fill="#2F6DB5" text-anchor="start" font-weight="bold" xml:space="preserve">Mon 08:00  owner</text>
+<text x="1069" y="150.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Laptop wakes. The process still</text>
+<text x="1069" y="164.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">holds #1042 and sends a request</text>
+<text x="1069" y="178.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">(or an EXTEND) on it. #1042 is</text>
+<text x="1069" y="192.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">retired and #1042R void in the</text>
+<text x="1069" y="206.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">ledger.</text>
+<polyline points="1290,182.0 1310,182.0" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="1310" y="118" width="230" height="128" fill="#B71C1C" stroke="#B71C1C" stroke-width="1.5"/>
+<text x="1319" y="135.8" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="start" font-weight="bold" xml:space="preserve">Mon 08:00  H2: HALT</text>
+<text x="1319" y="150.1" font-family="Arial" font-size="10" fill="#FFFFFF" text-anchor="start" xml:space="preserve">Retired cert on the wire. Finding</text>
+<text x="1319" y="164.1" font-family="Arial" font-size="10" fill="#FFFFFF" text-anchor="start" xml:space="preserve">shows both sides: certs, source</text>
+<text x="1319" y="178.1" font-family="Arial" font-size="10" fill="#FFFFFF" text-anchor="start" xml:space="preserve">addresses, times. Human voids</text>
+<text x="1319" y="192.1" font-family="Arial" font-size="10" fill="#FFFFFF" text-anchor="start" xml:space="preserve">#1042R onward; head rolls back to</text>
+<text x="1319" y="206.1" font-family="Arial" font-size="10" fill="#FFFFFF" text-anchor="start" xml:space="preserve">#1042; owner re-extends at once.</text>
+<polyline points="60,260 1540,260" fill="none" stroke="#999999" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="62" y="276.1" font-family="Arial" font-size="10" fill="#444444" text-anchor="start" font-style="italic" xml:space="preserve">Window: as long as the owner stays silent, at most 72 h, and indefinitely if the owner never returns. Shorten it per tenant by requiring approval for an ACTIVATE from a network the chain has never used, by disk encryption on laptops, and by retiring the chain when the agent is decommissioned.</text>
+<text x="62" y="290.1" font-family="Arial" font-size="10" fill="#444444" text-anchor="start" font-style="italic" xml:space="preserve">If the owner&#x27;s process did not survive the sleep it ACTIVATEs on its own #1042R copy instead: void twin on the wire, H2 again.</text>
+<rect x="60" y="374" width="46" height="22" rx="10" fill="#C98A00" stroke="#C98A00" stroke-width="1"/>
+<text x="83.0" y="388.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T16</text>
+<text x="116" y="389.2" font-family="Arial" font-size="14" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">Head key read from process memory</text>
+<rect x="60" y="408" width="230" height="128" fill="#EAF2FB" stroke="#2F6DB5" stroke-width="1.5"/>
+<text x="69" y="425.8" font-family="Arial" font-size="11" fill="#2F6DB5" text-anchor="start" font-weight="bold" xml:space="preserve">12:00  owner</text>
+<text x="69" y="440.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">EXTEND acknowledged: head #1042,</text>
+<text x="69" y="454.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">key sk_1042 in memory only.</text>
+<text x="69" y="468.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Valid until 12:11 (9 min rotation</text>
+<text x="69" y="482.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">plus 2 min grace).</text>
+<polyline points="290,472.0 310,472.0" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="310" y="408" width="230" height="128" fill="#FDE7E7" stroke="#C62828" stroke-width="1.5"/>
+<text x="319" y="425.8" font-family="Arial" font-size="11" fill="#C62828" text-anchor="start" font-weight="bold" xml:space="preserve">12:03  thief</text>
+<text x="319" y="440.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Reads sk_1042 from a core dump,</text>
+<text x="319" y="454.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">swap, a debugger, or /proc after</text>
+<text x="319" y="468.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">a container escape.</text>
+<text x="319" y="482.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Holds a key the server already</text>
+<text x="319" y="496.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">trusts.</text>
+<polyline points="540,472.0 560,472.0" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="560" y="408" width="230" height="128" fill="#FDE7E7" stroke="#C62828" stroke-width="1.5"/>
+<text x="569" y="425.8" font-family="Arial" font-size="11" fill="#C62828" text-anchor="start" font-weight="bold" xml:space="preserve">12:03 to 12:09  thief</text>
+<text x="569" y="440.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Signs ordinary requests as the</text>
+<text x="569" y="454.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">agent. Indistinguishable from the</text>
+<text x="569" y="468.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">owner until the next rotation.</text>
+<text x="569" y="482.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Could EXTEND first instead and</text>
+<text x="569" y="496.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">take the chain (see below).</text>
+<polyline points="790,472.0 810,472.0" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="810" y="408" width="230" height="128" fill="#EAF2FB" stroke="#2F6DB5" stroke-width="1.5"/>
+<text x="819" y="425.8" font-family="Arial" font-size="11" fill="#2F6DB5" text-anchor="start" font-weight="bold" xml:space="preserve">12:09  owner EXTEND</text>
+<text x="819" y="440.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Mints #1043 and #1043R under</text>
+<text x="819" y="454.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">#1042 with sk_1042, sends EXTEND.</text>
+<text x="819" y="468.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Server retires #1042.</text>
+<text x="819" y="482.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">If the thief EXTENDed first, this</text>
+<text x="819" y="496.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">is a second child of #1042.</text>
+<polyline points="1040,472.0 1060,472.0" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="1060" y="408" width="230" height="128" fill="#B71C1C" stroke="#B71C1C" stroke-width="1.5"/>
+<text x="1069" y="425.8" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="start" font-weight="bold" xml:space="preserve">12:09+  H2 or H1: HALT</text>
+<text x="1069" y="440.1" font-family="Arial" font-size="10" fill="#FFFFFF" text-anchor="start" xml:space="preserve">Thief&#x27;s next request on #1042:</text>
+<text x="1069" y="454.1" font-family="Arial" font-size="10" fill="#FFFFFF" text-anchor="start" xml:space="preserve">retired cert on the wire (H2).</text>
+<text x="1069" y="468.1" font-family="Arial" font-size="10" fill="#FFFFFF" text-anchor="start" xml:space="preserve">Or the owner&#x27;s EXTEND is the</text>
+<text x="1069" y="482.1" font-family="Arial" font-size="10" fill="#FFFFFF" text-anchor="start" xml:space="preserve">fork (H1): human voids the</text>
+<text x="1069" y="496.1" font-family="Arial" font-size="10" fill="#FFFFFF" text-anchor="start" xml:space="preserve">thief&#x27;s child, owner re-extends.</text>
+<polyline points="1290,472.0 1310,472.0" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="1310" y="408" width="230" height="128" fill="#F6F6F6" stroke="#666666" stroke-width="1.5"/>
+<text x="1319" y="425.8" font-family="Arial" font-size="11" fill="#666666" text-anchor="start" font-weight="bold" xml:space="preserve">Outcome</text>
+<text x="1319" y="440.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">Silent use: at most 9 min, 11</text>
+<text x="1319" y="454.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">with grace, from one read.</text>
+<text x="1319" y="468.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">A read at every rotation is T05,</text>
+<text x="1319" y="482.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">full host compromise, and only</text>
+<text x="1319" y="496.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">soft signals remain.</text>
+<polyline points="60,550 1540,550" fill="none" stroke="#999999" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="62" y="566.1" font-family="Arial" font-size="10" fill="#444444" text-anchor="start" font-style="italic" xml:space="preserve">Library mitigations: disable core dumps, lock and zero the key&#x27;s pages, never write the head key anywhere. When the thief&#x27;s child is the recorded head, the human must void, not resume as recorded.</text>
+<text x="62" y="580.1" font-family="Arial" font-size="10" fill="#444444" text-anchor="start" font-style="italic" xml:space="preserve">If the owner&#x27;s process dies before 12:09 and never returns, the thief holds the chain indefinitely with only soft signals watching; retiring the chain on decommission closes that case.</text>
+</svg>

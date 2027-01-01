@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="32" y="33.3" font-family="Arial" font-size="18" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">AuthChain threat model: where each threat lands</text>
+<text x="32" y="51.5" font-family="Arial" font-size="12" fill="#555555" text-anchor="start" xml:space="preserve">Every trust boundary in the decided design, with the threat IDs from the register pinned to the component they attack. Chip colour is severity.</text>
+<text x="295.0" y="88.5" font-family="Arial" font-size="12" fill="#444444" text-anchor="middle" font-weight="bold" xml:space="preserve">CUSTOMER SIDE</text>
+<text x="740.0" y="88.5" font-family="Arial" font-size="12" fill="#444444" text-anchor="middle" font-weight="bold" xml:space="preserve">NETWORK</text>
+<text x="1245.0" y="88.5" font-family="Arial" font-size="12" fill="#444444" text-anchor="middle" font-weight="bold" xml:space="preserve">KUBECOST / TEMPO SIDE</text>
+<rect x="30" y="100" width="530" height="330" rx="10" fill="#EAF2FB" stroke="#2F6DB5" stroke-width="2"/>
+<text x="44" y="124.4" font-family="Arial" font-size="15" fill="#2F6DB5" text-anchor="start" font-weight="bold" xml:space="preserve">AGENT HOST</text>
+<text x="44" y="140.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">One process per identity; the customer&#x27;s laptop, VM or pod</text>
+<rect x="384" y="110" width="46" height="20" rx="10" fill="#E65100" stroke="#E65100" stroke-width="1"/>
+<text x="407.0" y="123.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T05</text>
+<rect x="436" y="110" width="46" height="20" rx="10" fill="#607D8B" stroke="#607D8B" stroke-width="1"/>
+<text x="459.0" y="123.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T29</text>
+<rect x="488" y="110" width="46" height="20" rx="10" fill="#607D8B" stroke="#607D8B" stroke-width="1"/>
+<text x="511.0" y="123.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T30</text>
+<rect x="46" y="160" width="242" height="122" fill="#FFFFFF" stroke="#2F6DB5" stroke-width="1.5"/>
+<text x="56" y="183.0" font-family="Arial" font-size="13" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">Process memory</text>
+<text x="56" y="198.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">sk_1042: head key (ML-DSA-65)</text>
+<text x="56" y="213.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">head certificate #1042</text>
+<text x="56" y="228.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">Dies with the process. Read via core</text>
+<text x="56" y="242.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">dump, swap, debugger, /proc.</text>
+<rect x="56" y="254" width="46" height="20" rx="10" fill="#C98A00" stroke="#C98A00" stroke-width="1"/>
+<text x="79.0" y="267.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T16</text>
+<rect x="302" y="160" width="242" height="122" fill="#FFFFFF" stroke="#2F6DB5" stroke-width="1.5"/>
+<text x="312" y="183.0" font-family="Arial" font-size="13" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">Disk</text>
+<text x="312" y="198.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">recovery.key sk_1042R (0600)</text>
+<text x="312" y="213.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">recovery.crt, retired certs, meta</text>
+<text x="312" y="228.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">Token tier: genesis #0 and its key until</text>
+<text x="312" y="242.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">the first EXTEND. Backups and snapshots.</text>
+<rect x="312" y="254" width="46" height="20" rx="10" fill="#E65100" stroke="#E65100" stroke-width="1"/>
+<text x="335.0" y="267.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T10</text>
+<rect x="364" y="254" width="46" height="20" rx="10" fill="#C98A00" stroke="#C98A00" stroke-width="1"/>
+<text x="387.0" y="267.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T17</text>
+<rect x="416" y="254" width="46" height="20" rx="10" fill="#C98A00" stroke="#C98A00" stroke-width="1"/>
+<text x="439.0" y="267.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T19</text>
+<rect x="46" y="296" width="498" height="120" fill="#FFFFFF" stroke="#2F6DB5" stroke-width="1.5"/>
+<text x="56" y="319.0" font-family="Arial" font-size="13" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">chainauth library (shipped by the vendor)</text>
+<text x="56" y="334.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">Generates keys, mints the next head and the twin, signs Chain-Sig,</text>
+<text x="56" y="349.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">pins the private CA root, writes the twin to disk. Trusts the release pipeline.</text>
+<text x="56" y="364.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">Whatever runs here with the agent&#x27;s rights can sign as the agent without ever forking.</text>
+<rect x="56" y="388" width="46" height="20" rx="10" fill="#B71C1C" stroke="#B71C1C" stroke-width="1"/>
+<text x="79.0" y="401.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T02</text>
+<rect x="108" y="388" width="46" height="20" rx="10" fill="#C98A00" stroke="#C98A00" stroke-width="1"/>
+<text x="131.0" y="401.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T23</text>
+<rect x="30" y="450" width="530" height="230" rx="10" fill="#FFF7E6" stroke="#B26A00" stroke-width="2"/>
+<text x="44" y="474.4" font-family="Arial" font-size="15" fill="#B26A00" text-anchor="start" font-weight="bold" xml:space="preserve">BOOTSTRAP CREDENTIALS</text>
+<text x="44" y="490.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">Mint genesis blocks by calling chainauth; never on the agent</text>
+<rect x="46" y="506" width="160" height="100" fill="#FFFFFF" stroke="#B26A00" stroke-width="1.5"/>
+<text x="56" y="527.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">Enrollment token</text>
+<text x="56" y="542.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">CI/CD or an operator</text>
+<text x="56" y="557.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">low tier: always queued</text>
+<rect x="56" y="578" width="46" height="20" rx="10" fill="#E65100" stroke="#E65100" stroke-width="1"/>
+<text x="79.0" y="591.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T11</text>
+<rect x="214" y="506" width="160" height="100" fill="#FFFFFF" stroke="#B26A00" stroke-width="1.5"/>
+<text x="224" y="527.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">SSO session</text>
+<text x="224" y="542.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">the human&#x27;s own laptop</text>
+<text x="224" y="557.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">high tier: auto-approved</text>
+<rect x="224" y="578" width="46" height="20" rx="10" fill="#E65100" stroke="#E65100" stroke-width="1"/>
+<text x="247.0" y="591.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T12</text>
+<rect x="382" y="506" width="160" height="100" fill="#FFFFFF" stroke="#B26A00" stroke-width="1.5"/>
+<text x="392" y="527.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">Workload identity</text>
+<text x="392" y="542.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">pod or cloud token</text>
+<text x="392" y="557.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">medium tier: queue optional</text>
+<rect x="392" y="578" width="46" height="20" rx="10" fill="#C98A00" stroke="#C98A00" stroke-width="1"/>
+<text x="415.0" y="591.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T18</text>
+<text x="48" y="630.3" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">A genesis for an id that already has a live chain must be refused:</text>
+<rect x="446" y="617" width="46" height="20" rx="10" fill="#C98A00" stroke="#C98A00" stroke-width="1"/>
+<text x="469.0" y="630.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T20</text>
+<polyline points="295,450 295,430" fill="none" stroke="#B26A00" stroke-width="2" marker-end="url(#arr)"/>
+<text x="304" y="443.1" font-family="Arial" font-size="10" fill="#B26A00" text-anchor="start" font-style="italic" xml:space="preserve">genesis block (#0)</text>
+<rect x="600" y="100" width="280" height="330" rx="10" fill="#F6F6F6" stroke="#666666" stroke-width="2"/>
+<text x="614" y="124.4" font-family="Arial" font-size="15" fill="#666666" text-anchor="start" font-weight="bold" xml:space="preserve">NETWORK</text>
+<text x="614" y="140.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">TLS 1.3, X25519MLKEM768</text>
+<text x="614" y="155.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">mTLS with the head cert + Chain-Sig</text>
+<text x="614" y="170.8" font-family="Menlo, 'Courier New', monospace" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">Server cert from the private ML-DSA CA</text>
+<rect x="616" y="196" width="248" height="68" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="624" y="215.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">On-path observer</text>
+<text x="624" y="230.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">sees sizes and timing only;</text>
+<text x="624" y="244.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">a TLS-terminating proxy sees Chain-Sig</text>
+<rect x="760" y="200" width="46" height="20" rx="10" fill="#607D8B" stroke="#607D8B" stroke-width="1"/>
+<text x="783.0" y="213.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T26</text>
+<rect x="812" y="200" width="46" height="20" rx="10" fill="#C98A00" stroke="#C98A00" stroke-width="1"/>
+<text x="835.0" y="213.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T25</text>
+<rect x="616" y="272" width="248" height="68" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="624" y="291.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">Server impersonation</text>
+<text x="624" y="306.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">needs a cert the pinned root</text>
+<text x="624" y="320.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">accepts, so needs the CA key</text>
+<rect x="812" y="276" width="46" height="20" rx="10" fill="#E65100" stroke="#E65100" stroke-width="1"/>
+<text x="835.0" y="289.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T06</text>
+<rect x="616" y="348" width="248" height="68" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="624" y="367.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">Re-encoding proxy</text>
+<text x="624" y="382.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">gzip, chunking, path rewrites</text>
+<text x="624" y="396.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" xml:space="preserve">break naive canonicalization</text>
+<rect x="812" y="352" width="46" height="20" rx="10" fill="#C98A00" stroke="#C98A00" stroke-width="1"/>
+<text x="835.0" y="365.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T23</text>
+<polyline points="560,265 600,265" fill="none" stroke="#333333" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="920" y="100" width="290" height="200" rx="10" fill="#EEF7EE" stroke="#3A8A3A" stroke-width="2"/>
+<text x="934" y="123.7" font-family="Arial" font-size="14" fill="#3A8A3A" text-anchor="start" font-weight="bold" xml:space="preserve">API EDGE + MIDDLEWARE</text>
+<text x="934" y="139.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">Terminates mTLS, checks Chain-Sig,</text>
+<text x="934" y="154.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">asks chainauth to verify, sets tenant</text>
+<text x="934" y="169.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">and agent on the request context.</text>
+<text x="934" y="184.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">Stateless; never writes the ledger.</text>
+<text x="934" y="199.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">Every route must be behind it; no</text>
+<text x="934" y="213.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">legacy token path; verify cache in seconds.</text>
+<rect x="930" y="270" width="46" height="20" rx="10" fill="#E65100" stroke="#E65100" stroke-width="1"/>
+<text x="953.0" y="283.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T07</text>
+<rect x="982" y="270" width="46" height="20" rx="10" fill="#E65100" stroke="#E65100" stroke-width="1"/>
+<text x="1005.0" y="283.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T09</text>
+<rect x="1034" y="270" width="46" height="20" rx="10" fill="#C98A00" stroke="#C98A00" stroke-width="1"/>
+<text x="1057.0" y="283.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T23</text>
+<polyline points="880,200 920,200" fill="none" stroke="#333333" stroke-width="2.5" marker-end="url(#arr)"/>
+<rect x="1280" y="100" width="290" height="200" rx="10" fill="#F3EEFA" stroke="#6B4FA0" stroke-width="2"/>
+<text x="1294" y="123.7" font-family="Arial" font-size="14" fill="#6B4FA0" text-anchor="start" font-weight="bold" xml:space="preserve">CHAINAUTH SERVICE</text>
+<text x="1294" y="139.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">genesis, EXTEND, ACTIVATE, verify,</text>
+<text x="1294" y="154.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">halt, un-halt, approval queue, IDS.</text>
+<text x="1294" y="169.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">The one writer of the ledger and the</text>
+<text x="1294" y="184.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">answer every API trusts.</text>
+<text x="1294" y="199.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">Compares SAN, Chain and Origin bytes</text>
+<text x="1294" y="213.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">to the record; never trusts the cert.</text>
+<rect x="1290" y="270" width="46" height="20" rx="10" fill="#B71C1C" stroke="#B71C1C" stroke-width="1"/>
+<text x="1313.0" y="283.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T01</text>
+<rect x="1342" y="270" width="46" height="20" rx="10" fill="#E65100" stroke="#E65100" stroke-width="1"/>
+<text x="1365.0" y="283.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T08</text>
+<rect x="1394" y="270" width="46" height="20" rx="10" fill="#C98A00" stroke="#C98A00" stroke-width="1"/>
+<text x="1417.0" y="283.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T22</text>
+<rect x="1446" y="270" width="46" height="20" rx="10" fill="#C98A00" stroke="#C98A00" stroke-width="1"/>
+<text x="1469.0" y="283.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T24</text>
+<rect x="1498" y="270" width="46" height="20" rx="10" fill="#607D8B" stroke="#607D8B" stroke-width="1"/>
+<text x="1521.0" y="283.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T31</text>
+<polyline points="1210,200 1280,200" fill="none" stroke="#333333" stroke-width="2.5" marker-end="url(#arr)" marker-start="url(#arr)"/>
+<text x="1245.0" y="162.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="middle" font-style="italic" xml:space="preserve">verify</text>
+<rect x="1222" y="170" width="46" height="20" rx="10" fill="#E65100" stroke="#E65100" stroke-width="1"/>
+<text x="1245.0" y="183.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T15</text>
+<path d="M1280,348 L1280,492 A145.0,18 0 0 0 1570,492 L1570,348 A145.0,18 0 0 0 1280,348 Z" fill="#FFF2CC" stroke="#946200" stroke-width="2"/>
+<ellipse cx="1425.0" cy="348" rx="145.0" ry="18" fill="#FFF2CC" stroke="#946200" stroke-width="2"/>
+<text x="1294" y="379.0" font-family="Arial" font-size="13" fill="#946200" text-anchor="start" font-weight="bold" xml:space="preserve">POSTGRES LEDGER</text>
+<text x="1294" y="394.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">Every certificate and its state, chain</text>
+<text x="1294" y="409.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">records, nonces, request log.</text>
+<text x="1294" y="424.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">Public material only: no private keys,</text>
+<text x="1294" y="439.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">so a read is reconnaissance, a write is</text>
+<text x="1294" y="454.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">the whole system.</text>
+<rect x="1290" y="476" width="46" height="20" rx="10" fill="#B71C1C" stroke="#B71C1C" stroke-width="1"/>
+<text x="1313.0" y="489.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T03</text>
+<rect x="1342" y="476" width="46" height="20" rx="10" fill="#C98A00" stroke="#C98A00" stroke-width="1"/>
+<text x="1365.0" y="489.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T21</text>
+<rect x="1394" y="476" width="46" height="20" rx="10" fill="#607D8B" stroke="#607D8B" stroke-width="1"/>
+<text x="1417.0" y="489.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T27</text>
+<polyline points="1425,300 1425,330" fill="none" stroke="#946200" stroke-width="2" marker-end="url(#arr)" marker-start="url(#arr)"/>
+<rect x="920" y="330" width="290" height="80" rx="10" fill="#F3EEFA" stroke="#6B4FA0" stroke-width="2"/>
+<text x="932" y="351.0" font-family="Arial" font-size="13" fill="#6B4FA0" text-anchor="start" font-weight="bold" xml:space="preserve">PRIVATE ML-DSA CA</text>
+<text x="932" y="366.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">Signs the server certificates; its root is</text>
+<text x="932" y="381.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">pinned in every shipped library.</text>
+<rect x="1154" y="338" width="46" height="20" rx="10" fill="#E65100" stroke="#E65100" stroke-width="1"/>
+<text x="1177.0" y="351.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T06</text>
+<polyline points="1065,330 1065,300" fill="none" stroke="#6B4FA0" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arr)"/>
+<rect x="920" y="430" width="290" height="80" rx="10" fill="#EAF2FB" stroke="#2F6DB5" stroke-width="2"/>
+<text x="932" y="451.0" font-family="Arial" font-size="13" fill="#2F6DB5" text-anchor="start" font-weight="bold" xml:space="preserve">RELEASE PIPELINE</text>
+<text x="932" y="466.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">Builds and signs the library and the agent</text>
+<text x="932" y="481.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">binaries, root certificate included.</text>
+<rect x="1154" y="438" width="46" height="20" rx="10" fill="#B71C1C" stroke="#B71C1C" stroke-width="1"/>
+<text x="1177.0" y="451.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T02</text>
+<polyline points="920,470 590,470 590,356 544,356" fill="none" stroke="#2F6DB5" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arr)"/>
+<text x="612" y="464.1" font-family="Arial" font-size="10" fill="#2F6DB5" text-anchor="start" font-style="italic" xml:space="preserve">ships the library and the pinned root</text>
+<rect x="920" y="530" width="650" height="100" rx="10" fill="#FDECEC" stroke="#A33636" stroke-width="2"/>
+<text x="932" y="551.0" font-family="Arial" font-size="13" fill="#A33636" text-anchor="start" font-weight="bold" xml:space="preserve">HUMANS IN THE LOOP</text>
+<text x="932" y="566.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">Approvers clear the queue (approver and time land in Origin and ride in every block).</text>
+<text x="932" y="581.8" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">Operators halt, un-halt, void a generation. Their seats are credentials too.</text>
+<text x="932" y="596.1" font-family="Arial" font-size="10" fill="#222222" text-anchor="start" font-style="italic" xml:space="preserve">The finding shows both sides of a collision so a wrong un-halt is visible afterwards.</text>
+<rect x="1410" y="538" width="46" height="20" rx="10" fill="#E65100" stroke="#E65100" stroke-width="1"/>
+<text x="1433.0" y="551.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T13</text>
+<rect x="1462" y="538" width="46" height="20" rx="10" fill="#E65100" stroke="#E65100" stroke-width="1"/>
+<text x="1485.0" y="551.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T14</text>
+<rect x="1514" y="538" width="46" height="20" rx="10" fill="#607D8B" stroke="#607D8B" stroke-width="1"/>
+<text x="1537.0" y="551.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T28</text>
+<rect x="600" y="648" width="970" height="36" fill="#FFFFFF" stroke="#999999" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="610" y="669.3" font-family="Arial" font-size="11" fill="#222222" text-anchor="start" xml:space="preserve">APPLIES EVERYWHERE: a break of ML-DSA-65 or SHA-384 turns the public ledger into every agent&#x27;s key. Answer: algorithm id per block, SLH-DSA fallback.</text>
+<rect x="1514" y="655" width="46" height="20" rx="10" fill="#B71C1C" stroke="#B71C1C" stroke-width="1"/>
+<text x="1537.0" y="668.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">T04</text>
+<text x="32" y="720.5" font-family="Arial" font-size="12" fill="#222222" text-anchor="start" font-weight="bold" xml:space="preserve">Severity</text>
+<rect x="30" y="732" width="72" height="20" rx="10" fill="#B71C1C" stroke="#B71C1C" stroke-width="1"/>
+<text x="66.0" y="745.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">Critical</text>
+<text x="108" y="745.1" font-family="Arial" font-size="10" fill="#444444" text-anchor="start" xml:space="preserve">every tenant falls, silently</text>
+<rect x="420" y="732" width="72" height="20" rx="10" fill="#E65100" stroke="#E65100" stroke-width="1"/>
+<text x="456.0" y="745.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">High</text>
+<text x="498" y="745.1" font-family="Arial" font-size="10" fill="#444444" text-anchor="start" xml:space="preserve">one tenant or one agent for days, or ledger integrity</text>
+<rect x="810" y="732" width="72" height="20" rx="10" fill="#C98A00" stroke="#C98A00" stroke-width="1"/>
+<text x="846.0" y="745.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">Medium</text>
+<text x="888" y="745.1" font-family="Arial" font-size="10" fill="#444444" text-anchor="start" xml:space="preserve">one agent for minutes, a class denied, or one bug from failing</text>
+<rect x="1200" y="732" width="72" height="20" rx="10" fill="#607D8B" stroke="#607D8B" stroke-width="1"/>
+<text x="1236.0" y="745.3" font-family="Arial" font-size="11" fill="#FFFFFF" text-anchor="middle" font-weight="bold" xml:space="preserve">Low</text>
+<text x="1278" y="745.1" font-family="Arial" font-size="10" fill="#444444" text-anchor="start" xml:space="preserve">information, noise, or a halt the attacker cannot profit from</text>
+<text x="32" y="782.1" font-family="Arial" font-size="10" fill="#444444" text-anchor="start" xml:space="preserve">Ranking axes (threat-model.md): blast radius (every tenant &gt; one tenant &gt; one agent indefinitely &gt; one agent 72 h &gt; one agent 11 min &gt; no impersonation),</text>
+<text x="32" y="796.1" font-family="Arial" font-size="10" fill="#444444" text-anchor="start" xml:space="preserve">silence before a hard signal fires (indefinite &gt; hours &gt; minutes &gt; at once), and cost to the attacker (a public position &gt; on-path &gt; one file &gt; root or a service &gt; a cryptanalytic break).</text>
+<text x="32" y="810.1" font-family="Arial" font-size="10" fill="#444444" text-anchor="start" font-style="italic" xml:space="preserve">Not drawn: the customer&#x27;s IdP, the platform that issues workload identities, and the approval queue UI, all of which are out of the design&#x27;s scope but inside its trust.</text>
+</svg>
