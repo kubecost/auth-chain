@@ -5,7 +5,6 @@ Library SDK for non-human streamable machine identities
 
 Control flow of the testbed at the end of milestone 2. Every method shown is
 implemented; "(stub)" marks behaviour the real service adds in milestone 3.
-Design: [AuthChain design](https://apptio.atlassian.net/wiki/spaces/Tempo/pages/2214003011).
 
 ```
 ENROLL  (operator / CI/CD; once per agent)

@@ -1,4 +1,4 @@
-> **Source.** Built from the Confluence page [AuthChain design](https://apptio.atlassian.net/wiki/spaces/Tempo/pages/2214003011/AuthChain+design), page version 19 (last updated 2026-12-16 19:18 UTC), including its six attached diagrams (`cert_anatomy.svg`, `cert_genesis.svg`, `cert_recovery.svg`, `client_chain.svg`, `auth_check.svg`, `auth_check_simple.svg`). The page body carries the marker "Draft v0.3". Extracted on 2026-12-17.
+> **Source.** Built from the AuthChain design page, version 19 (last updated 2026-12-16 19:18 UTC), including its six attached diagrams (`cert_anatomy.svg`, `cert_genesis.svg`, `cert_recovery.svg`, `client_chain.svg`, `auth_check.svg`, `auth_check_simple.svg`). The page body carries the marker "Draft v0.3". Extracted on 2026-12-17.
 
 # Anatomy of a block
 
